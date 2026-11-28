@@ -48,4 +48,7 @@ runs:
           printf '%s' "$GOOGLE_SERVICE_JSON" | base64 -d > "$module/google-services.json"
           tasks+=("$module:bundleRelease")
         done
-        ./gradlew "${tasks[@]}"
+        ./gradlew --no-daemon --max-workers=1 --no-parallel \
+          '-Dorg.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8 -XX:ReservedCodeCacheSize=256m -XX:+ExitOnOutOfMemoryError' \
+          -Pkotlin.compiler.execution.strategy=in-process \
+          "${tasks[@]}"

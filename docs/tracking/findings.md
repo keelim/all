@@ -313,3 +313,20 @@ annotations provide exit codes. The dependency diffs still need review.
 Recent records are available inside Nanda. Export, whole-history deletion, and
 an in-app privacy-policy destination still need implementation before they can
 be offered as actions. The Tools data section currently shows the storage note.
+
+## Deprecated API migration verification
+
+The Kotlin Multiplatform modules `:core:component`, `:core:common`,
+`:core:device`, and `:shared`, and the JVM module `:core:model`, have no
+`testDebugUnitTest` task. The Play update launcher therefore has no direct
+module unit-test result. A live immediate update needs an eligible Play build
+and update.
+
+Common Android CI on `develop` fails its wrapper verification step. The
+verification script expects Gradle 9.9.2 and both wrappers now point to 9.9.3.
+[Develop CI run](https://github.com/keelim/all/actions/runs/46195082547)
+
+The Firebase AI Logic migration can exercise prompt handling with mock
+responses. Live requests depend on enabling Firebase AI Logic and the Gemini
+Developer API in the provider project and using that project's app
+configuration.

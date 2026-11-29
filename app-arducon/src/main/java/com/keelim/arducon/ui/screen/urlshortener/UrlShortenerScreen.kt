@@ -62,9 +62,9 @@ import com.keelim.core.resource.*
 import org.jetbrains.compose.resources.stringResource
 import com.keelim.shared.data.database.model.ShortenedUrlEntity
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

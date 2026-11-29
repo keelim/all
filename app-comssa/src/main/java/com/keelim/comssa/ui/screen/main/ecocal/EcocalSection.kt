@@ -81,11 +81,11 @@ import com.keelim.comssa.ui.screen.main.ecocal.EcocalPriority.NONE
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import timber.log.Timber
+import kotlin.time.Clock
 
 @Composable
 fun EcocalMainSection(

@@ -4,13 +4,13 @@ import com.keelim.common.extensions.toUiCurrency
 import com.keelim.common.extensions.toUiNumber
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.Month
 import kotlinx.datetime.TimeZone
 import java.text.NumberFormat
 import java.util.Currency
 import java.util.Locale
+import kotlin.time.Instant
 
 class UiFormatExtensionsTest : FunSpec({
     test("Instant date formats stay fixed regardless of locale") {

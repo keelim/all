@@ -18,8 +18,6 @@ android {
 }
 
 dependencies {
-    api(libs.kotlinx.datetime)
-
     implementation(platform(libs.coil.bom))
     implementation(libs.coil)
     implementation(libs.coil.svg)
@@ -30,4 +28,7 @@ dependencies {
     implementation(libs.timber)
 
     implementation(libs.okhttp.logging)
+
+    testImplementation(libs.kotest.assertions.core)
+    testImplementation(libs.kotest.runner.junit5)
 }

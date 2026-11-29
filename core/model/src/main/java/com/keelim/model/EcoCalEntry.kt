@@ -1,9 +1,9 @@
 
 package com.keelim.model
 
-import kotlinx.datetime.Clock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
 
 val month = Clock.System.now().toLocalDateTime(TimeZone.UTC).month.name
 val day = Clock.System.now().toLocalDateTime(TimeZone.UTC).day.toString()

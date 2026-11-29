@@ -3,11 +3,11 @@ package com.keelim.commonAndroid.extensions
 import com.keelim.common.extensions.formatUiDate
 import com.keelim.common.extensions.formatUiDateTime
 import com.keelim.common.extensions.formatUiTime
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
 
 fun Instant.toUiDate(timeZone: TimeZone = TimeZone.currentSystemDefault()): String {
     return toLocalDateTime(timeZone).toUiDate()

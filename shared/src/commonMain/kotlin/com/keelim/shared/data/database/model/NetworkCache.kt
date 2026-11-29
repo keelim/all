@@ -4,9 +4,9 @@ package com.keelim.shared.data.database.model
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import kotlinx.datetime.Clock
 import kotlin.experimental.ExperimentalObjCName
 import kotlin.native.ObjCName
+import kotlin.time.Clock
 
 @Entity(tableName = "network_cache")
 @ObjCName("network_cache")

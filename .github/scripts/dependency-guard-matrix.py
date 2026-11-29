@@ -9,14 +9,18 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-BUILD_DIRECTORIES = (
+SHARED_DIRECTORIES = (
+    "all-rust-lib/",
     "build-logic/",
+    "core/",
+    "feature/",
     "gradle/",
+    "shared/",
+    "widget/",
     ".github/actions/setup-android-validation/",
     ".github/actions/setup-java/",
 )
-SHARED_DIRECTORIES = (*BUILD_DIRECTORIES, "all-rust-lib/", "core/", "feature/", "shared/", "widget/")
-BUILD_FILES = {
+SHARED_FILES = {
     "build.gradle.kts",
     "gradle.properties",
     "gradlew",
@@ -43,7 +47,7 @@ def select_apps(apps: set[str], paths: list[str]) -> list[str]:
     for path in paths:
         if path.endswith(".md"):
             continue
-        if path in BUILD_FILES or path.startswith(SHARED_DIRECTORIES):
+        if path in SHARED_FILES or path.startswith(SHARED_DIRECTORIES):
             return sorted(apps)
         module = path.partition("/")[0]
         if module in apps:
@@ -51,19 +55,17 @@ def select_apps(apps: set[str], paths: list[str]) -> list[str]:
     return sorted(affected)
 
 
-def select_test_modules(root: Path, apps: set[str], paths: list[str]) -> list[str]:
-    source_paths = [path for path in paths if path and not path.endswith(".md")]
-    build_changed = any(
-        path in BUILD_FILES or path.startswith(BUILD_DIRECTORIES) for path in source_paths
-    )
+def select_test_modules(root: Path, paths: list[str]) -> list[str]:
+    test_paths = [
+        path for path in paths if path and not path.endswith((".md", "/dependencies/releaseRuntimeClasspath.txt"))
+    ]
     settings = (root / "settings.gradle.kts").read_text()
     modules = re.findall(r'"(:[\w-]+(?::[\w-]+)*)"', settings)
     selected = set()
     unavailable = set()
     for module in modules:
         directory = module.lstrip(":").replace(":", "/")
-        changed = any(path.startswith(f"{directory}/") for path in source_paths)
-        if not changed and not (build_changed and directory in apps):
+        if not any(path.startswith(f"{directory}/") for path in test_paths):
             continue
         build_file = root / directory / "build.gradle.kts"
         if build_file.is_file() and any(
@@ -91,7 +93,7 @@ def main() -> None:
     )
     changed = os.fsdecode(paths).split("\0")
     selected = select_apps(apps, changed)
-    test_modules = select_test_modules(ROOT, apps, changed)
+    test_modules = select_test_modules(ROOT, changed)
     print(f"matrix={json.dumps({'app': selected}, separators=(',', ':'))}")
     print(f"has_apps={str(bool(selected)).lower()}")
     print(f"test_matrix={json.dumps({'module': test_modules}, separators=(',', ':'))}")

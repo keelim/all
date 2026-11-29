@@ -19,11 +19,11 @@ app. A change to shared modules, Gradle configuration, or Dependency Guard
 setup checks all Android apps. Documentation and unrelated paths yield an
 empty matrix.
 
-Gradle unit-test jobs run `:testDebugUnitTest` for changed Android modules that
-expose the task. Build-wide Gradle and validation setup changes exercise the
-six app test tasks. The selector logs changed JVM and multiplatform modules
-that lack the Android debug test task. Unit tests and Dependency Guard publish
-independent results.
+Gradle unit-test jobs run `:testDebugUnitTest` for Android modules with direct
+changes to source or build files. Documentation and Dependency Guard snapshots
+are excluded from test selection. The selector logs changed JVM and
+multiplatform modules that lack the Android debug test task. Unit tests and
+Dependency Guard publish independent results.
 
 ## Android CLI Tooling & Workflows
 

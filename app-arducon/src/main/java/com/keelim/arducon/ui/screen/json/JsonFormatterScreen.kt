@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
 import com.keelim.core.designsystem.component.KuiButton
@@ -71,7 +71,7 @@ fun JsonFormatterScreen(
                 },
                 navigationIcon = {
                     KuiIconButton(onClick = onNavigateBack) {
-                        KuiIcon(imageVector = Icons.Default.ArrowBack, contentDescription = stringResource(Res.string.arducon_back_description))
+                        KuiIcon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.arducon_back_description))
                     }
                 },
             )

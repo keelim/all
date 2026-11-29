@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
 import com.keelim.core.designsystem.component.KuiButton
@@ -75,7 +75,7 @@ fun Base64Screen(
                 },
                 navigationIcon = {
                     KuiIconButton(onClick = onNavigateBack) {
-                        KuiIcon(imageVector = Icons.Default.ArrowBack, contentDescription = "back")
+                        KuiIcon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "back")
                     }
                 },
             )

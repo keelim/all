@@ -1,11 +1,11 @@
 package com.keelim.arducon.ui.screen.main
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ThumbUp
@@ -95,7 +95,7 @@ internal val arduconToolGroups = listOf(
                 title = Res.string.arducon_url_shortener_title,
                 description = Res.string.arducon_tool_url_shortener_desc,
                 badge = Res.string.arducon_tool_badge_link,
-                icon = Icons.Default.List,
+                icon = Icons.AutoMirrored.Filled.List,
                 action = ArduconToolAction.UrlShortener,
             ),
         ),
@@ -128,7 +128,7 @@ internal val arduconToolGroups = listOf(
                 title = Res.string.arducon_tool_stats_title,
                 description = Res.string.arducon_tool_stats_desc,
                 badge = Res.string.arducon_tool_badge_history,
-                icon = Icons.Default.List,
+                icon = Icons.AutoMirrored.Filled.List,
                 action = ArduconToolAction.Stats,
             ),
         ),

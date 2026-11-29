@@ -1,10 +1,10 @@
 package com.keelim.comssa.ui.screen.main.finance
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -12,7 +12,7 @@ import com.keelim.composeutil.component.fab.FabButtonItem
 
 // FAB 버튼 아이템들
 data class FilterAll(
-    override val imageVector: ImageVector = Icons.Filled.List,
+    override val imageVector: ImageVector = Icons.AutoMirrored.Filled.List,
     override val label: String = "전체",
 ) : FabButtonItem
 

@@ -188,8 +188,19 @@
     <string name="wellness_chart_summary">%1$s records are shown for %2$s on a 1–5 scale.</string>
     <string name="wellness_patterns_title">Patterns found</string>
     <string name="wellness_patterns_empty">A first insight appears after at least 5 check-in days.</string>
-    <string name="wellness_review_title">Weekly review</string>
-    <string name="wellness_review_description">Notice what felt easy and adjust one action for next week.</string>
+    <string name="wellness_review_title">Last week’s review</string>
+    <string name="wellness_review_recorded_days">%1$s of 7 days recorded</string>
+    <string name="wellness_review_open">View review</string>
+    <string name="wellness_review_private">Your review is hidden in privacy mode.</string>
+    <string name="wellness_review_check_in_days">Condition check-in days: %1$s</string>
+    <string name="wellness_review_care_days">Care weather days: %1$s</string>
+    <string name="wellness_review_routine_completions">%1$s · Completed %2$s of 7 days</string>
+    <string name="wellness_review_empty">There are no check-ins or completed actions from last week.</string>
+    <string name="wellness_review_check_in_today">Check in today</string>
+    <string name="wellness_review_choose_action">Choose an action for this week</string>
+    <string name="wellness_review_action_walk">Walk for 10 minutes after lunch</string>
+    <string name="wellness_review_action_wind_down">Put my phone away before bed</string>
+    <string name="wellness_review_action_pause">Take a short afternoon break</string>
 
     <string name="wellness_tools_title">Tools and settings</string>
     <string name="wellness_tools_health">Health tools</string>

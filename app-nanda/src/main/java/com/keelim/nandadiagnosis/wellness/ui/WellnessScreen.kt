@@ -86,12 +86,17 @@ internal fun WellnessScreen(
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(initialTab.ordinal) }
     var privacyMode by rememberSaveable { mutableStateOf(initialPrivacyMode) }
     var showCheckIn by rememberSaveable { mutableStateOf(false) }
+    var planSuggestion by rememberSaveable { mutableStateOf<WeeklyReviewAction?>(null) }
     val selectedTab = WellnessDestination.entries[selectedTabIndex]
 
     BackHandler(enabled = selectedTabIndex != 0) {
         selectedTabIndex = 0
     }
 
+    val openTodayCheckIn: () -> Unit = {
+        selectedTabIndex = WellnessDestination.TODAY.ordinal
+        showCheckIn = true
+    }
     val updatePrivacyMode: (Boolean) -> Unit = { next ->
         privacyMode = next
         onUpdatePrivacySettings(
@@ -178,11 +183,19 @@ internal fun WellnessScreen(
                     onAddRoutine = onAddRoutine,
                     onSetRoutineCompletion = onSetRoutineCompletion,
                     onDeleteRoutine = onDeleteRoutine,
+                    suggestion = planSuggestion,
+                    onDismissSuggestion = { planSuggestion = null },
                 )
 
                 WellnessDestination.INSIGHTS -> InsightsScreen(
                     uiState = uiState,
                     privacyMode = privacyMode,
+                    isActive = selectedTab == WellnessDestination.INSIGHTS,
+                    onOpenCheckIn = openTodayCheckIn,
+                    onChooseAction = { action ->
+                        planSuggestion = action
+                        selectedTabIndex = WellnessDestination.PLAN.ordinal
+                    },
                 )
 
                 WellnessDestination.TOOLS -> ToolsScreen(
@@ -192,10 +205,7 @@ internal fun WellnessScreen(
                     privacySettings = privacySettings,
                     onUpdatePrivacySettings = onUpdatePrivacySettings,
                     onNavigateToTab = { selectedTabIndex = it.ordinal },
-                    onOpenCheckIn = {
-                        selectedTabIndex = WellnessDestination.TODAY.ordinal
-                        showCheckIn = true
-                    },
+                    onOpenCheckIn = openTodayCheckIn,
                     onSaveMeasurement = onSaveMeasurement,
                     morningSignalViewModel = morningSignalViewModel,
                     initialPreviewDestination = initialToolsPreviewDestination,

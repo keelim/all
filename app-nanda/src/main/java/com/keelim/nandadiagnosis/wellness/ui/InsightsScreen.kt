@@ -1,5 +1,6 @@
 package com.keelim.nandadiagnosis.wellness.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -39,10 +41,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.keelim.common.extensions.toUiNumber
+import com.keelim.model.wellness.DailyCheckIn
 import com.keelim.nandadiagnosis.R
 import com.keelim.nandadiagnosis.wellness.WellnessUiState
-import com.keelim.model.wellness.DailyCheckIn
 import com.keelim.nandadiagnosis.wellness.domain.InsightCalculator
+import com.keelim.nandadiagnosis.wellness.summarizePreviousWeek
 import java.time.LocalDate
 
 internal enum class ConditionMetric { SLEEP, STRESS, ENERGY, DESIRE, CONFIDENCE }
@@ -51,11 +54,45 @@ internal enum class ConditionMetric { SLEEP, STRESS, ENERGY, DESIRE, CONFIDENCE 
 internal fun InsightsScreen(
     uiState: WellnessUiState,
     privacyMode: Boolean,
+    isActive: Boolean,
+    onOpenCheckIn: () -> Unit,
+    onChooseAction: (WeeklyReviewAction) -> Unit,
 ) {
     var periodDays by rememberSaveable { mutableIntStateOf(7) }
     var metric by rememberSaveable { mutableStateOf(ConditionMetric.SLEEP) }
     var showTrendValues by rememberSaveable(privacyMode) { mutableStateOf(false) }
+    var showWeeklyReview by rememberSaveable(privacyMode) { mutableStateOf(false) }
+    val insightsListState = rememberLazyListState()
     val today = LocalDate.now()
+    val review = if (privacyMode || uiState.isLoading) {
+        null
+    } else {
+        remember(today, uiState.checkIns, uiState.careCheckIns, uiState.routines, uiState.completions) {
+            summarizePreviousWeek(
+                today = today,
+                checkIns = uiState.checkIns,
+                careCheckIns = uiState.careCheckIns,
+                routines = uiState.routines,
+                completions = uiState.completions,
+            )
+        }
+    }
+    BackHandler(enabled = isActive && showWeeklyReview && review != null) { showWeeklyReview = false }
+    if (showWeeklyReview && review != null) {
+        WeeklyReviewDetails(
+            review = review,
+            onBack = { showWeeklyReview = false },
+            onOpenCheckIn = {
+                showWeeklyReview = false
+                onOpenCheckIn()
+            },
+            onChooseAction = { action ->
+                showWeeklyReview = false
+                onChooseAction(action)
+            },
+        )
+        return
+    }
     val checkInsByDate = remember(uiState.checkIns) { uiState.checkIns.associateBy { it.localDate } }
     val trendDates = remember(today, periodDays) {
         List(periodDays) { index -> today.minusDays((periodDays - 1 - index).toLong()) }
@@ -66,6 +103,7 @@ internal fun InsightsScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
+        state = insightsListState,
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(22.dp),
     ) {
@@ -74,6 +112,13 @@ internal fun InsightsScreen(
                 text = stringResource(R.string.wellness_insights_title),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onBackground,
+            )
+        }
+        item(key = "weeklyReview") {
+            WeeklyReviewCard(
+                review = review,
+                privacyMode = privacyMode,
+                onOpenReview = { showWeeklyReview = true },
             )
         }
         item(key = "recentRecords") {
@@ -208,7 +253,7 @@ internal fun InsightsScreen(
 }
 
 @Composable
-private fun InsightSectionCard(
+internal fun InsightSectionCard(
     title: String,
     content: @Composable ColumnScope.() -> Unit,
 ) {

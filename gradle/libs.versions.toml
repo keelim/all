@@ -87,6 +87,7 @@ lint = "32.5.2"
 lottie = "6.7.1"
 maps = "5.2.2"
 maps-compose = "8.4.0"
+materialAndroid = "1.7.0"
 math3 = "3.6.1"
 media3 = "1.9.2"
 mockk = "1.14.12"
@@ -117,7 +118,6 @@ secrets = "2.0.1"
 slackComposeLint = "1.4.2"
 slackLintChecks = "0.11.1"
 store = "5.1.0-beta01"
-themeAdapter = "1.2.1"
 timbers = "5.0.1"
 turbine = "1.2.1"
 zxing = "3.5.4"
@@ -302,7 +302,7 @@ maps-compose-utils = { group = "com.google.maps.android", name = "maps-compose-u
 maps-compose-widget = { group = "com.google.maps.android", name = "maps-compose-widgets", version.ref = "maps-compose" }
 maps-ktx = { group = "com.google.maps.android", name = "maps-ktx", version.ref = "maps" }
 maps-utils-ktx = { group = "com.google.maps.android", name = "maps-utils-ktx", version.ref = "maps" }
-material-themeAdapter = { group = "com.google.android.material", name = "compose-theme-adapter", version.ref = "themeAdapter" }
+material-android = { group = "com.google.android.material", name = "material", version.ref = "materialAndroid" }
 mockk-agent = { group = "io.mockk", name = "mockk-agent", version.ref = "mockk" }
 mockk-android = { group = "io.mockk", name = "mockk-android", version.ref = "mockk" }
 modernstorage-bom = { module = "com.google.modernstorage:modernstorage-bom", version.ref = "modernstorageBom" }

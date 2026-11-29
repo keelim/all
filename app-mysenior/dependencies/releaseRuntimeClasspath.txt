@@ -39,14 +39,12 @@ androidx.compose.material3:material3-ripple:1.5.0
 androidx.compose.material3:material3-window-size-class-android:1.5.0
 androidx.compose.material3:material3-window-size-class:1.5.0
 androidx.compose.material3:material3:1.5.0
-androidx.compose.material:material-android:1.13.0
 androidx.compose.material:material-icons-core-android:1.7.8
 androidx.compose.material:material-icons-core:1.7.8
 androidx.compose.material:material-icons-extended-android:1.7.8
 androidx.compose.material:material-icons-extended:1.7.8
 androidx.compose.material:material-ripple-android:1.13.0
 androidx.compose.material:material-ripple:1.13.0
-androidx.compose.material:material:1.13.0
 androidx.compose.runtime:runtime-android:1.13.0
 androidx.compose.runtime:runtime-annotation-android:1.13.0
 androidx.compose.runtime:runtime-annotation:1.13.0
@@ -227,8 +225,6 @@ com.google.android.gms:play-services-oss-licenses:17.5.3
 com.google.android.gms:play-services-stats:17.0.2
 com.google.android.gms:play-services-tasks:18.4.0
 com.google.android.gms:play-services-time:16.0.1
-com.google.android.material:compose-theme-adapter-core:1.0.1
-com.google.android.material:compose-theme-adapter:1.2.1
 com.google.android.material:material:1.13.0
 com.google.android.play:app-update-ktx:2.1.0
 com.google.android.play:app-update:2.1.0

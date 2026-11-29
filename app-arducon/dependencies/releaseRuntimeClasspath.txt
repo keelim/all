@@ -71,8 +71,8 @@ androidx.compose.ui:ui-util-android:1.13.0
 androidx.compose.ui:ui-util:1.13.0
 androidx.compose.ui:ui:1.13.0
 androidx.compose:compose-bom:2026.11.01
-androidx.concurrent:concurrent-futures-ktx:1.2.0-alpha03
-androidx.concurrent:concurrent-futures:1.2.0-alpha03
+androidx.concurrent:concurrent-futures-ktx:1.2.0
+androidx.concurrent:concurrent-futures:1.2.0
 androidx.constraintlayout:constraintlayout-solver:2.0.1
 androidx.constraintlayout:constraintlayout:2.0.1
 androidx.coordinatorlayout:coordinatorlayout:1.1.0
@@ -211,8 +211,6 @@ co.touchlab:kermit:2.1.0
 com.caverock:androidsvg-aar:1.4
 com.google.accompanist:accompanist-drawablepainter:0.32.0
 com.google.accompanist:accompanist-permissions:0.37.3
-com.google.ai.client.generativeai:common:0.8.0
-com.google.ai.client.generativeai:generativeai:0.9.0
 com.google.android.datatransport:transport-api:3.2.0
 com.google.android.datatransport:transport-backend-cct:3.3.0
 com.google.android.datatransport:transport-runtime:3.3.0
@@ -258,6 +256,8 @@ com.google.dagger:hilt-android:2.60.1
 com.google.dagger:hilt-core:2.60.1
 com.google.errorprone:error_prone_annotations:2.30.0
 com.google.firebase:firebase-abt:21.1.1
+com.google.firebase:firebase-ai-ondevice-interop:16.0.0-beta03
+com.google.firebase:firebase-ai:17.14.0
 com.google.firebase:firebase-analytics:23.2.0
 com.google.firebase:firebase-annotations:17.0.0
 com.google.firebase:firebase-appcheck-debug:19.3.0
@@ -460,6 +460,6 @@ org.mobilenativefoundation.store:multicast5-android:5.1.0-beta01
 org.mobilenativefoundation.store:multicast5:5.1.0-beta01
 org.mobilenativefoundation.store:store5-android:5.1.0-beta01
 org.mobilenativefoundation.store:store5:5.1.0-beta01
-org.reactivestreams:reactive-streams:1.0.3
+org.reactivestreams:reactive-streams:1.0.4
 org.slf4j:slf4j-api:2.0.17
-org.slf4j:slf4j-nop:2.0.9
+org.slf4j:slf4j-nop:2.0.17

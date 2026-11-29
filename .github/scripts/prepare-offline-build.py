@@ -4,7 +4,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[2]
 properties = {
-    'MAPS_API_KEY': 'offline-placeholder', 'GENERATIVE': 'offline-placeholder',
+    'MAPS_API_KEY': 'offline-placeholder',
     'SHEET_KEY': 'offline-placeholder',
     'NOTIFICATION_URL': 'https://example.invalid',
     'AD_COMMON_BANNER_DEBUG_ID': 'ca-app-pub-3940256099942544/6300978111',
@@ -26,7 +26,8 @@ for name in ['local.defaults.properties', 'local.properties']:
         raise SystemExit(f'Refusing to overwrite existing {name}')
     path.write_text(content)
 for app, package in {'arducon': 'com.keelim.arducon', 'cnubus': 'com.keelim.cnubus',
-                     'comssa': 'com.keelim.comssa', 'my-grade': 'com.keelim.mygrade'}.items():
+                     'comssa': 'com.keelim.comssa', 'my-grade': 'com.keelim.mygrade',
+                     'mysenior': 'com.keelim.mysenior'}.items():
     path = root / f'app-{app}/google-services.json'
     if path.exists():
         raise SystemExit(f'Refusing to overwrite existing {path.relative_to(root)}')

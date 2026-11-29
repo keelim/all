@@ -300,6 +300,14 @@ Dependency Guard.
 [Develop push](https://github.com/keelim/all/actions/runs/45030673466) ·
 [Paging pull request](https://github.com/keelim/all/actions/runs/45030803108)
 
+## Dependency Guard app matrix (2026-11-29 KST)
+
+The Guard setup change selected all six Android applications. MySenior passed
+with its first release runtime baseline. Arducon, CNUBUS, Comssa, MyGrade, and
+Nanda failed at the release dependency baseline verification step. The job
+annotations provide exit codes. The dependency diffs still need review.
+[Matrix run](https://github.com/keelim/all/actions/runs/46252808257)
+
 ## Nanda record controls
 
 Recent records are available inside Nanda. Export, whole-history deletion, and

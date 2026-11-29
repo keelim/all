@@ -1,5 +1,19 @@
 # Unresolved findings
 
+## app-nanda device authentication compatibility (2026-11-30 KST)
+
+The app now waits for the saved privacy settings and requires authentication in a
+new process when app lock is enabled. AndroidX Biometric 1.1.0 supports the
+combined strong-biometric and device-credential prompt on API 26–27 and API 30+.
+On API 28–29, unlocking requires an enrolled strong biometric. A user on one of
+those versions with app lock already enabled needs to enroll a supported
+biometric in Android Settings before unlocking. Device prompts and recovery
+after removing an enrolled credential still require on-device verification.
+
+The `testDebugUnitTest` tasks passed for `:core:authentication` and `:app-nanda`
+(11 tests in total). `:core:common` compiled as a dependency. Its standalone
+`testDebugUnitTest` task is unavailable for its Kotlin Multiplatform Android target.
+
 ## app-nanda debug build verification (2026-11-10 KST)
 
 The explicitly requested `:app-nanda:assembleDebug` failed during dependency resolution with JDK 17: `:app-nanda:debugCompileClasspath` could not resolve `:core:component` because `Cannot determine the version of Skiko for Compose '1.10.1'`. No app compilation or new APK was verified. Log: `/tmp/app-nanda-build-java17.log` (session-local). The default Java 21 installation lacks `javac`; this prerequisite was bypassed using the existing `/workspace/.tools/java17` JDK. Gradle downloads required JVM proxy properties derived from the supplied proxy environment.

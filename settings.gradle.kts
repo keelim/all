@@ -39,6 +39,7 @@ include(
     ":app-mysenior",
     ":benchmarks",
     ":composeApp",
+    ":core:authentication",
     ":core:common",
     ":core:component",
     ":core:designsystem",

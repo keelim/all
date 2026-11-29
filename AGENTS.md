@@ -63,6 +63,8 @@ A multi-app Android and Compose Multiplatform repository for six apps and shared
 │   │       └── AGENTS.md → data-impl ownership and invariants
 │   ├── testing/
 │   │   └── AGENTS.md → testing ownership and invariants
+│   ├── authentication/
+│   │   └── AGENTS.md → Android device authentication boundary
 │   ├── common/
 │   │   └── AGENTS.md → common ownership and invariants
 │   ├── model/

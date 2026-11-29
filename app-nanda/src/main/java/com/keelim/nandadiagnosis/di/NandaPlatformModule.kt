@@ -74,7 +74,7 @@ object NandaPlatformModule {
     @Provides
     @Singleton
     fun providePrivacyController(timeProvider: TimeProvider): PrivacyController =
-        DefaultPrivacyController(timeProvider)
+        DefaultPrivacyController(timeProvider, initiallyUnlocked = false)
 
     @Provides
     @Singleton

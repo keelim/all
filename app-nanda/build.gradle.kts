@@ -23,6 +23,7 @@ android {
 
 
 dependencies {
+    implementation(projects.core.authentication)
     implementation(projects.core.common)
     implementation(projects.core.component)
     implementation(projects.core.data.dataImpl)

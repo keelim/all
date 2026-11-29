@@ -65,6 +65,8 @@ internal fun PlanScreen(
     onAddRoutine: (String, RoutineKind) -> Boolean,
     onSetRoutineCompletion: (Routine, Boolean, Int?) -> Unit,
     onDeleteRoutine: (Routine) -> Unit,
+    suggestion: WeeklyReviewAction?,
+    onDismissSuggestion: () -> Unit,
 ) {
     val today = remember { LocalDate.now() }
     val todayIso = today.toString()
@@ -199,12 +201,17 @@ internal fun PlanScreen(
         }
     }
 
-    if (showAddSheet) {
+    if (showAddSheet || suggestion != null) {
+        val closeAddSheet: () -> Unit = {
+            showAddSheet = false
+            onDismissSuggestion()
+        }
         AddPlanSheet(
             hasNameError = WellnessValidationError.ROUTINE_NAME in uiState.validationErrors,
-            onDismiss = { showAddSheet = false },
+            suggestion = suggestion,
+            onDismiss = closeAddSheet,
             onAdd = { name, kind ->
-                if (onAddRoutine(name, kind)) showAddSheet = false
+                if (onAddRoutine(name, kind)) closeAddSheet()
             },
         )
     }
@@ -341,11 +348,13 @@ private fun PlanCard(
 @Composable
 private fun AddPlanSheet(
     hasNameError: Boolean,
+    suggestion: WeeklyReviewAction?,
     onDismiss: () -> Unit,
     onAdd: (String, RoutineKind) -> Unit,
 ) {
-    var name by rememberSaveable { mutableStateOf("") }
-    var kind by rememberSaveable { mutableStateOf(RoutineKind.RUNNING) }
+    val suggestedName = suggestion?.let { stringResource(it.labelRes) }.orEmpty()
+    var name by rememberSaveable(suggestion) { mutableStateOf(suggestedName) }
+    var kind by rememberSaveable(suggestion) { mutableStateOf(suggestion?.kind ?: RoutineKind.RUNNING) }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(

@@ -188,8 +188,19 @@
     <string name="wellness_chart_summary">1~5 범위의 %2$s 기록 %1$s개를 보여줘요.</string>
     <string name="wellness_patterns_title">발견한 패턴</string>
     <string name="wellness_patterns_empty">체크인 5일 이상 쌓이면 첫 인사이트를 볼 수 있어요.</string>
-    <string name="wellness_review_title">주간 리뷰</string>
-    <string name="wellness_review_description">편하게 유지한 행동을 살펴보고 다음 주 행동 하나를 조정해 보세요.</string>
+    <string name="wellness_review_title">지난주 돌아보기</string>
+    <string name="wellness_review_recorded_days">7일 중 %1$s일 기록</string>
+    <string name="wellness_review_open">리뷰 보기</string>
+    <string name="wellness_review_private">프라이버시 모드에서 리뷰를 숨겨요.</string>
+    <string name="wellness_review_check_in_days">컨디션 체크인 %1$s일</string>
+    <string name="wellness_review_care_days">케어 날씨 기록 %1$s일</string>
+    <string name="wellness_review_routine_completions">%1$s · 7일 중 %2$s일 완료</string>
+    <string name="wellness_review_empty">지난주에 남긴 기록이나 완료한 행동이 없어요.</string>
+    <string name="wellness_review_check_in_today">오늘 기록하기</string>
+    <string name="wellness_review_choose_action">이번 주 행동 고르기</string>
+    <string name="wellness_review_action_walk">점심 후 10분 걷기</string>
+    <string name="wellness_review_action_wind_down">자기 전에 휴대폰 내려놓기</string>
+    <string name="wellness_review_action_pause">오후에 잠깐 쉬기</string>
 
     <string name="wellness_tools_title">도구와 설정</string>
     <string name="wellness_tools_health">건강 도구</string>

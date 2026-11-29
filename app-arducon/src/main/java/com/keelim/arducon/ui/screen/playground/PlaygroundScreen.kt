@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PlayArrow
 import com.keelim.core.designsystem.component.KuiButton
@@ -115,7 +115,7 @@ fun PlaygroundScreen(
                 },
                 navigationIcon = {
                     KuiIconButton(onClick = onNavigateBack) {
-                        KuiIcon(imageVector = Icons.Default.ArrowBack, contentDescription = "back")
+                        KuiIcon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "back")
                     }
                 },
             )
@@ -281,7 +281,7 @@ private fun ResolvedAppsCard(apps: List<ResolvedApp>) {
                         expanded = !expanded
                     }) {
                         KuiIcon(
-                            imageVector = if (expanded) Icons.Default.PlayArrow else Icons.Default.ArrowBack,
+                            imageVector = if (expanded) Icons.Default.PlayArrow else Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = null,
                         )
                     }
@@ -317,7 +317,7 @@ private fun HttpResultCard(http: HttpResult) {
                         expanded = !expanded
                     }) {
                         KuiIcon(
-                            imageVector = if (expanded) Icons.Default.PlayArrow else Icons.Default.ArrowBack,
+                            imageVector = if (expanded) Icons.Default.PlayArrow else Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = null,
                         )
                     }
@@ -356,7 +356,7 @@ private fun OgResultCard(og: OgResult) {
                         expanded = !expanded
                     }) {
                         KuiIcon(
-                            imageVector = if (expanded) Icons.Default.PlayArrow else Icons.Default.ArrowBack,
+                            imageVector = if (expanded) Icons.Default.PlayArrow else Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = null,
                         )
                     }

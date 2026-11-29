@@ -1,5 +1,6 @@
 package com.keelim.arducon.ui.screen.urlshortener
 
+import android.content.ClipData
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
@@ -43,9 +44,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -75,7 +76,7 @@ fun UrlShortenerScreen(
     val shortenedUrls by viewModel.shortenedUrls.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val clipboardManager = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
     val context = LocalContext.current
     val copiedToClipboardMessage = stringResource(Res.string.common_copied_to_clipboard)
     val originalUrlCopiedMessage = stringResource(Res.string.arducon_url_shortener_original_url_copied)
@@ -186,8 +187,9 @@ fun UrlShortenerScreen(
                                 horizontalArrangement = Arrangement.End,
                             ) {
                                 KuiTextButton(onClick = {
-                                    clipboardManager.setText(AnnotatedString(uiState.generatedShortCode))
+                                    val clip = ClipEntry(ClipData.newPlainText("plain text", uiState.generatedShortCode))
                                     scope.launch {
+                                        clipboard.setClipEntry(clip)
                                         snackbarHostState.showSnackbar(copiedToClipboardMessage)
                                     }
                                     viewModel.clearGeneratedCode()
@@ -223,8 +225,9 @@ fun UrlShortenerScreen(
                                 .let { context.startActivity(it) }
                         },
                         onCopyClick = {
-                            clipboardManager.setText(AnnotatedString(item.originalUrl))
+                            val clip = ClipEntry(ClipData.newPlainText("plain text", item.originalUrl))
                             scope.launch {
+                                clipboard.setClipEntry(clip)
                                 snackbarHostState.showSnackbar(originalUrlCopiedMessage)
                             }
                         },

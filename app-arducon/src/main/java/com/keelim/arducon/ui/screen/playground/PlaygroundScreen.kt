@@ -1,5 +1,6 @@
 package com.keelim.arducon.ui.screen.playground
 
+import android.content.ClipData
 import com.keelim.core.designsystem.component.KuiAlertDialog
 
 import androidx.compose.foundation.Image
@@ -33,13 +34,14 @@ import com.keelim.core.designsystem.component.KuiTopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
@@ -54,6 +56,7 @@ import com.keelim.model.linkinspector.OgResult
 import com.keelim.model.linkinspector.ResolvedApp
 import java.io.File
 import java.io.FileOutputStream
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -267,7 +270,8 @@ private fun QrDialogSection(
 @Composable
 private fun ResolvedAppsCard(apps: List<ResolvedApp>) {
     var expanded by remember { androidx.compose.runtime.mutableStateOf(true) }
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
     KuiCard(padded = false, elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
         Column(modifier = Modifier.padding(space16), verticalArrangement = Arrangement.spacedBy(space8)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -275,7 +279,9 @@ private fun ResolvedAppsCard(apps: List<ResolvedApp>) {
                 Row {
                     KuiIconButton(onClick = {
                         val text = apps.joinToString("\n") { "${'$'}{it.label} (${ '$'}{it.packageName})" }
-                        clipboard.setText(AnnotatedString(text))
+                        scope.launch {
+                            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("plain text", text)))
+                        }
                     }) { KuiIcon(Icons.Default.Check, contentDescription = null) }
                     KuiIconButton(onClick = {
                         expanded = !expanded
@@ -302,7 +308,8 @@ private fun ResolvedAppsCard(apps: List<ResolvedApp>) {
 @Composable
 private fun HttpResultCard(http: HttpResult) {
     var expanded by remember { androidx.compose.runtime.mutableStateOf(true) }
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
     KuiCard(padded = false, elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
         Column(modifier = Modifier.padding(space16), verticalArrangement = Arrangement.spacedBy(space8)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -311,7 +318,9 @@ private fun HttpResultCard(http: HttpResult) {
                     KuiIconButton(onClick = {
                         val headers = http.headers.entries.joinToString("\n") { (k, v) -> "$k: ${'$'}{v.joinToString()}" }
                         val text = "${'$'}{http.statusCode} ${'$'}{http.finalUrl}\n${'$'}headers"
-                        clipboard.setText(AnnotatedString(text))
+                        scope.launch {
+                            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("plain text", text)))
+                        }
                     }) { KuiIcon(Icons.Default.Check, contentDescription = null) }
                     KuiIconButton(onClick = {
                         expanded = !expanded
@@ -342,7 +351,8 @@ private fun HttpResultCard(http: HttpResult) {
 @Composable
 private fun OgResultCard(og: OgResult) {
     var expanded by remember { androidx.compose.runtime.mutableStateOf(true) }
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
     KuiCard(padded = false, elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
         Column(modifier = Modifier.padding(space16), verticalArrangement = Arrangement.spacedBy(space8)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -350,7 +360,9 @@ private fun OgResultCard(og: OgResult) {
                 Row {
                     KuiIconButton(onClick = {
                         val text = "title=${'$'}{og.title}\ndesc=${'$'}{og.description}\nimage=${'$'}{og.image}"
-                        clipboard.setText(AnnotatedString(text))
+                        scope.launch {
+                            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("plain text", text)))
+                        }
                     }) { KuiIcon(Icons.Default.Check, contentDescription = null) }
                     KuiIconButton(onClick = {
                         expanded = !expanded

@@ -1,5 +1,6 @@
 package com.keelim.arducon.ui.screen.base64
 
+import android.content.ClipData
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,8 +40,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -62,7 +63,7 @@ fun Base64Screen(
     val options = listOf("Encode", "Decode")
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val clipboardManager = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
 
     KuiScaffold(
         topBar = {
@@ -172,8 +173,9 @@ fun Base64Screen(
                                 )
                                 KuiIconButton(
                                     onClick = {
-                                        clipboardManager.setText(AnnotatedString(uiState.outputText))
+                                        val clip = ClipEntry(ClipData.newPlainText("plain text", uiState.outputText))
                                         scope.launch {
+                                            clipboard.setClipEntry(clip)
                                             snackbarHostState.showSnackbar("Copied to clipboard")
                                         }
                                     },

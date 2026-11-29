@@ -329,4 +329,6 @@ verification script expects Gradle 9.9.2 and both wrappers now point to 9.9.3.
 The Firebase AI Logic migration can exercise prompt handling with mock
 responses. Live requests depend on enabling Firebase AI Logic and the Gemini
 Developer API in the provider project and using that project's app
-configuration.
+configuration. MySenior exposes the shared Lab from Settings and has no
+default Firebase app configuration in the current source. Its prompt request
+returns a setup failure until Firebase is configured for MySenior.

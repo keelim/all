@@ -2,20 +2,36 @@ name: Dependency Guard
 on:
   pull_request:
     branches: [develop]
-    paths-ignore:
-      - '**/*.md'
-      - 'profile/**'
 permissions:
   contents: read
 jobs:
+  changed-apps:
+    name: Select changed apps
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+      has_apps: ${{ steps.select.outputs.has_apps }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: select
+        name: Detect affected app modules
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 .github/scripts/dependency-guard-matrix.py "$BASE_SHA" "$HEAD_SHA" >> "$GITHUB_OUTPUT"
+
   dependency-guard:
+    needs: changed-apps
+    if: needs.changed-apps.outputs.has_apps == 'true'
     name: Dependency Guard (${{ matrix.app }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      matrix:
-        app: [app-arducon, app-nanda]
+      matrix: ${{ fromJSON(needs.changed-apps.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v6
         with:

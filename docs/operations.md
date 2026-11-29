@@ -12,6 +12,13 @@ The example applies only when both modules changed. If a changed unit lacks that
 
 Dependency changes belong in gradle/libs.versions.toml and the appropriate convention/module configuration. Do not run an installation or regenerate locks merely to validate prose. Build/release workflows are per app; dispatching releases or changing signing/provider credentials is separate authorized work. The Rust crate and Xcode shell require their own prerequisites and explicit verification scope rather than an assumed Android check.
 
+## Dependency Guard
+
+Pull requests to `develop` check the release classpath of each changed Android
+app. A change to shared modules, Gradle configuration, or Dependency Guard
+setup checks all Android apps. Documentation and unrelated paths yield an
+empty matrix.
+
 ## Android CLI Tooling & Workflows
 
 The `android` CLI (`~/.local/bin/android`) integrates SDK management, device/emulator lifecycle, project metadata discovery, application deployment, and journey-based UI inspection.

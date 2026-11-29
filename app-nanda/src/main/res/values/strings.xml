@@ -1,6 +1,10 @@
 <resources>
     <string name="platform_unlock_title">Unlock Nanda</string>
     <string name="platform_unlock_subtitle">Confirm your identity to continue.</string>
+    <string name="platform_unlock_setup_device">Set up a screen lock or supported biometrics in Android Settings.</string>
+    <string name="platform_unlock_setup_biometrics">Set up supported biometrics in Android Settings.</string>
+    <string name="platform_unlock_failed">Could not unlock the app. Try again.</string>
+    <string name="platform_privacy_settings_unavailable">Could not load privacy settings. Reopen the app to try again.</string>
     <string name="app_name">Buddy Daily</string>
     <string name="wellness_tab_buddy">Buddy</string>
     <string name="wellness_tab_routine">Routine</string>

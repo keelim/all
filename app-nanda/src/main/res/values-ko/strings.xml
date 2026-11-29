@@ -1,6 +1,10 @@
 <resources>
     <string name="platform_unlock_title">Nanda 잠금 해제</string>
     <string name="platform_unlock_subtitle">계속하려면 본인 인증을 완료하세요.</string>
+    <string name="platform_unlock_setup_device">Android 설정에서 화면 잠금 또는 지원되는 생체 인증을 등록해 주세요.</string>
+    <string name="platform_unlock_setup_biometrics">Android 설정에서 지원되는 생체 인증을 등록해 주세요.</string>
+    <string name="platform_unlock_failed">앱 잠금을 해제하지 못했어요. 다시 시도해 주세요.</string>
+    <string name="platform_privacy_settings_unavailable">프라이버시 설정을 불러오지 못했어요. 앱을 다시 열어 주세요.</string>
     <string name="app_name">버디 데일리</string>
     <string name="wellness_tab_buddy">버디</string>
     <string name="wellness_tab_routine">루틴</string>

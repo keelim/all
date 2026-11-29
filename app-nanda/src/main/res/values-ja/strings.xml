@@ -1,4 +1,10 @@
 <resources>
+    <string name="platform_unlock_title">Nanda のロック解除</string>
+    <string name="platform_unlock_subtitle">続行するには本人確認を完了してください。</string>
+    <string name="platform_unlock_setup_device">Android の設定で画面ロックまたは対応する生体認証を設定してください。</string>
+    <string name="platform_unlock_setup_biometrics">Android の設定で対応する生体認証を登録してください。</string>
+    <string name="platform_unlock_failed">アプリのロックを解除できませんでした。もう一度お試しください。</string>
+    <string name="platform_privacy_settings_unavailable">プライバシー設定を読み込めませんでした。アプリを開き直してください。</string>
     <string name="app_name">バディデイリー</string>
     <string name="wellness_tab_buddy">バディ</string>
     <string name="wellness_tab_routine">ルーティン</string>

@@ -1,6 +1,6 @@
 package com.keelim.model
 
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
 
 data class Alarm(
     val title: String,

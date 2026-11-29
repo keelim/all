@@ -1,6 +1,6 @@
 package com.keelim.model.finance
 
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 
 data class FinanceRssItem(
     val title: String = "",

@@ -17,9 +17,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.Clock
 import java.util.UUID
 import jakarta.inject.Inject
+import kotlin.time.Clock
 
 class DefaultTaskRepositoryImpl @Inject constructor(
     private val localDataSource: TaskDao,

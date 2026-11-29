@@ -41,6 +41,7 @@ import com.keelim.model.DailyStudyStats
 import com.keelim.model.SubjectStudyStats
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
 
 @Composable
 fun StudyAnalyticsRoute(
@@ -209,7 +210,7 @@ private fun HeatmapGrid(
             ) {
                 repeat(weeks) { weekIndex ->
                     val dayOffset = weekIndex * 7 + dayIndex
-                    val date = kotlinx.datetime.Clock.System.now()
+                    val date = Clock.System.now()
                         .minus(kotlin.time.Duration.parse("${(weeks * 7 - dayOffset)}d"))
                         .let {
                             TimeZone.currentSystemDefault()

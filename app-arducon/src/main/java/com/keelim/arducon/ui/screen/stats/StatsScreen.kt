@@ -37,7 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.keelim.commonAndroid.extensions.toUiDateTime
 import com.keelim.model.DeepLink
 import com.keelim.model.UsageStat
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 
 @Composable
 fun StatsScreen(

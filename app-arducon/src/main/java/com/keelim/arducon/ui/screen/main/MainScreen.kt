@@ -71,8 +71,8 @@ import com.keelim.composeutil.util.permission.SimpleAcquirePermissions
 import com.keelim.core.designsystem.theme.KuiTheme
 import com.keelim.core.resource.*
 import com.keelim.model.DeepLink
-import kotlinx.datetime.Instant
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Instant
 
 val appPermissions: List<String> by lazy {
     buildList {

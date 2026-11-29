@@ -24,9 +24,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.Clock
 import timber.log.Timber
 import jakarta.inject.Inject
+import kotlin.time.Clock
 
 private val defaultSchemeList = listOf(
     "http",

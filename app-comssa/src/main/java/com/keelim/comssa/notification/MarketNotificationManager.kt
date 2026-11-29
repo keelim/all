@@ -20,7 +20,6 @@ import com.keelim.core.resource.market_notifications_standard_text
 import com.keelim.core.resource.market_notifications_standard_title
 import com.keelim.data.model.MarketSchedule
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.datetime.Clock
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -33,6 +32,7 @@ import jakarta.inject.Singleton
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.getString
 import timber.log.Timber
+import kotlin.time.Clock
 
 @Singleton
 @OptIn(ExperimentalResourceApi::class)

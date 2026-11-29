@@ -1,7 +1,7 @@
 package com.keelim.core.data.model
 
 import com.keelim.shared.data.database.model.LocalTask
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
 
 data class Task(
     val title: String = "",

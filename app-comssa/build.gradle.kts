@@ -43,6 +43,7 @@ dependencies {
     implementation(projects.feature.uiSetting.impl)
 
     implementation(libs.androidx.activity.compose)
+    implementation(libs.material.android)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

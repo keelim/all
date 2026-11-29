@@ -5,12 +5,14 @@ plugins {
     id("com.google.android.libraries.mapsplatform.secrets-gradle-plugin")
 }
 
+secrets {
+    ignoreList.add("GENERATIVE")
+}
 
 android {
     namespace = "com.keelim.core.data"
 
     defaultConfig {
-        buildConfigField("String", "GENERATIVE", "\"\"")
         buildConfigField("String", "NOTIFICATION_URL", "\"\"")
         buildConfigField("String", "SHEET_KEY", "\"\"")
     }
@@ -34,7 +36,6 @@ dependencies {
     implementation(libs.androidx.paging.common)
     implementation(libs.androidx.startup)
     implementation(libs.bundles.ktor)
-    implementation(libs.generativeai)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.datetime)
     implementation(libs.play.services.maps)
@@ -43,6 +44,7 @@ dependencies {
     implementation(platform(libs.ktor.bom))
 
     implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.ai)
     implementation(libs.firebase.firestore)
     implementation(libs.firebase.database)
     implementation(libs.firebase.messaging)

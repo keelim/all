@@ -4,7 +4,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[2]
 properties = {
-    'MAPS_API_KEY': 'offline-placeholder', 'GENERATIVE': 'offline-placeholder',
+    'MAPS_API_KEY': 'offline-placeholder',
     'SHEET_KEY': 'offline-placeholder',
     'NOTIFICATION_URL': 'https://example.invalid',
     'AD_COMMON_BANNER_DEBUG_ID': 'ca-app-pub-3940256099942544/6300978111',

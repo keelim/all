@@ -11,8 +11,10 @@ import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
+import android.os.VibratorManager
 import androidx.core.content.ContextCompat
 import kotlin.math.abs
 
@@ -81,8 +83,11 @@ internal object DeviceHardwareTests {
     }
 
     fun vibrate(context: Context): DeviceTestOutcome {
-        val vibrator = ContextCompat.getSystemService(context, Vibrator::class.java)
-            ?: return DeviceTestOutcome.fail(DeviceTestMessage.MissingFeature)
+        val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            context.getSystemService(VibratorManager::class.java)?.defaultVibrator
+        } else {
+            context.getSystemService(Vibrator::class.java)
+        } ?: return DeviceTestOutcome.fail(DeviceTestMessage.MissingFeature)
         if (!vibrator.hasVibrator()) {
             return DeviceTestOutcome.fail(DeviceTestMessage.MissingFeature)
         }

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import com.keelim.core.network.di.KtorNetworkModule
 import com.keelim.data.repository.linkinspector.LinkInspectorRepository
 import com.keelim.model.linkinspector.HttpResult
@@ -28,7 +29,13 @@ class LinkInspectorRepositoryImpl @Inject constructor(
         val uri = Uri.parse(url)
         val intent = Intent(Intent.ACTION_VIEW, uri)
         val pm = context.packageManager
-        val list = pm.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+        val flags = PackageManager.MATCH_DEFAULT_ONLY
+        val list = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            pm.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(flags.toLong()))
+        } else {
+            @Suppress("DEPRECATION")
+            pm.queryIntentActivities(intent, flags)
+        }
         list.map {
             ResolvedApp(
                 label = it.loadLabel(pm).toString(),

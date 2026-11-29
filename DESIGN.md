@@ -352,9 +352,8 @@ Code always uses `dp`/`sp` through `KuiTheme`. `labelSmall`'s 0.5sp tracking is
 written as 0.045em. Elevation (0/1/3/6dp) has no schema key and is documented
 under Elevation & Depth only.
 
-**Lint:** `.github/workflows/design_lint.yml` runs
-`@google/design.md@0.4.0 lint` whenever this file changes; run the same check
-locally with `mise run design-lint`. Errors fail CI. `orphaned-tokens`
+Run `mise run design-lint` locally to validate changes to this file with
+`@google/design.md@0.4.0`. `orphaned-tokens`
 warnings for `finance-dark-*` / `admin-*` keys are expected, because components
 reference the `Finance` roles only.
 

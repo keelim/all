@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.content.pm.Signature
 import android.os.Build
 import android.util.Base64
+import com.keelim.common.extensions.getPackageInfoCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
@@ -29,7 +30,7 @@ class AppSignatureHashUtil @Inject constructor(
         val packageManager = context.packageManager
         val packageName = context.packageName
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            val packageInfo = packageManager.getPackageInfo(
+            val packageInfo = packageManager.getPackageInfoCompat(
                 packageName,
                 PackageManager.GET_SIGNING_CERTIFICATES,
             )
@@ -42,7 +43,7 @@ class AppSignatureHashUtil @Inject constructor(
             signatures?.toList().orEmpty()
         } else {
             @Suppress("DEPRECATION")
-            val packageInfo = packageManager.getPackageInfo(
+            val packageInfo = packageManager.getPackageInfoCompat(
                 packageName,
                 PackageManager.GET_SIGNATURES,
             )

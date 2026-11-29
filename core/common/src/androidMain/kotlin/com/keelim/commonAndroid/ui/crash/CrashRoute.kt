@@ -1,6 +1,7 @@
 package com.keelim.commonAndroid.ui.crash
 
 import android.os.Build
+import com.keelim.common.extensions.getPackageInfoCompat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -58,7 +59,7 @@ fun CrashRoute(
 ) {
     val context = LocalContext.current
     val appVersion = context.packageManager
-        .getPackageInfo(context.packageName, 0)
+        .getPackageInfoCompat(context.packageName)
         .versionName ?: "Unknown"
     val deviceModel = "${Build.MANUFACTURER} ${Build.MODEL}"
     val androidVersion = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"

@@ -2,6 +2,7 @@ package com.keelim.setting.di
 
 import android.content.Context
 import android.os.Build
+import com.keelim.common.extensions.getPackageInfoCompat
 import com.keelim.shared.getAppSupported
 import com.keelim.shared.getPlatform
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -58,10 +59,7 @@ class DeviceInfoSourceImpl @Inject constructor(
             val deviceModel = Build.MODEL
             val deviceBrand = Build.MANUFACTURER
             val deviceName = Build.DEVICE
-            val versionName = context.packageManager?.getPackageInfo(
-                context.packageName,
-                0,
-            )?.versionName
+            val versionName = context.packageManager?.getPackageInfoCompat(context.packageName)?.versionName
             val displayMetrics = context.resources.displayMetrics
             val configuration = context.resources.configuration
 

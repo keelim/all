@@ -1,5 +1,6 @@
 package com.keelim.arducon.ui.screen.json
 
+import android.content.ClipData
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,8 +35,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -57,7 +58,7 @@ fun JsonFormatterScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val clipboardManager = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
     val copiedToClipboardMessage = stringResource(Res.string.common_copied_to_clipboard)
 
     KuiScaffold(
@@ -147,8 +148,9 @@ fun JsonFormatterScreen(
                             )
                             KuiIconButton(
                                 onClick = {
-                                    clipboardManager.setText(AnnotatedString(uiState.formattedJson))
+                                    val clip = ClipEntry(ClipData.newPlainText("plain text", uiState.formattedJson))
                                     scope.launch {
+                                        clipboard.setClipEntry(clip)
                                         snackbarHostState.showSnackbar(copiedToClipboardMessage)
                                     }
                                 },

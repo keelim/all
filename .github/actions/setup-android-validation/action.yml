@@ -1,14 +1,8 @@
 name: Set up Android validation
-description: Install the Android SDK and JDKs and prepare public CI fixtures
+description: Install the Android SDK and build JDK and prepare public CI fixtures
 runs:
   using: composite
   steps:
-    - name: Install Java 21 for API 36 Robolectric tests
-      uses: actions/setup-java@v5
-      with:
-        distribution: temurin
-        java-version: '21'
-
     - name: Set up repository-pinned build JDK
       uses: ./.github/actions/setup-java
 
@@ -24,12 +18,6 @@ runs:
     - uses: gradle/actions/setup-gradle@v5
       with:
         cache-read-only: true
-
-    - name: Register installed test and build JDKs
-      shell: bash
-      run: |
-        mkdir -p "$HOME/.gradle"
-        printf 'org.gradle.java.installations.paths=%s,%s\n' "$JAVA_HOME_21_X64" "$JAVA_HOME" >> "$HOME/.gradle/gradle.properties"
 
     - name: Generate public offline fixtures
       shell: bash

@@ -1,0 +1,27 @@
+name: Dependency Guard
+on:
+  pull_request:
+    branches: [develop]
+    paths-ignore:
+      - '**/*.md'
+      - 'profile/**'
+permissions:
+  contents: read
+jobs:
+  dependency-guard:
+    name: Dependency Guard (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [app-arducon, app-nanda]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-android-validation
+      - name: Verify release dependency baseline
+        env:
+          APP_MODULE: ${{ matrix.app }}
+        run: ./gradlew --no-daemon -Pandroid.builder.sdkDownload=false ":${APP_MODULE}:dependencyGuard"

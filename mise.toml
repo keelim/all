@@ -51,11 +51,11 @@ depends = ["doctor"]
 run = "./gradlew --no-daemon -Pandroid.builder.sdkDownload=false :core:common:assembleAndroidMain"
 
 [tasks.design-lint]
-description = "Lint the root DESIGN.md (same pinned linter as .github/workflows/design_lint.yml)"
+description = "Lint the root DESIGN.md with the pinned local linter"
 run = "npx --yes @google/design.md@0.4.0 lint DESIGN.md"
 
 [tasks.ci]
-description = "Run the same representative verification locally and in CI"
+description = "Run representative verification locally"
 run = [
   { task = "doctor" },
   { task = "test" },

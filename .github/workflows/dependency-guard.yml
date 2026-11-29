@@ -1,4 +1,4 @@
-name: Dependency Guard
+name: Android PR validation
 on:
   pull_request:
     branches: [develop]
@@ -6,18 +6,20 @@ permissions:
   contents: read
 jobs:
   changed-apps:
-    name: Select changed apps
+    name: Select Android validation targets
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.select.outputs.matrix }}
       has_apps: ${{ steps.select.outputs.has_apps }}
+      test_matrix: ${{ steps.select.outputs.test_matrix }}
+      has_test_modules: ${{ steps.select.outputs.has_test_modules }}
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
           persist-credentials: false
       - id: select
-        name: Detect affected app modules
+        name: Detect affected Android modules
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -41,3 +43,32 @@ jobs:
         env:
           APP_MODULE: ${{ matrix.app }}
         run: ./gradlew --no-daemon -Pandroid.builder.sdkDownload=false ":${APP_MODULE}:dependencyGuard"
+
+  unit-tests:
+    needs: changed-apps
+    if: needs.changed-apps.outputs.has_test_modules == 'true'
+    name: Gradle unit tests (${{ matrix.module }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.changed-apps.outputs.test_matrix) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install Java 21 for AppFunctions Robolectric tests
+        if: matrix.module == ':feature:app-function:impl'
+        uses: actions/setup-java@v5.7.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: ./.github/actions/setup-android-validation
+      - name: Register the AppFunctions test JDK
+        if: matrix.module == ':feature:app-function:impl'
+        run: |
+          printf 'org.gradle.java.installations.paths=%s,%s\n' "$JAVA_HOME_21_X64" "$JAVA_HOME" >> "${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties"
+      - name: Run Gradle debug unit tests
+        env:
+          GRADLE_MODULE: ${{ matrix.module }}
+        run: ./gradlew --no-daemon --max-workers=2 -Pandroid.builder.sdkDownload=false "${GRADLE_MODULE}:testDebugUnitTest"

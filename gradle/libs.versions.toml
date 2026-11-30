@@ -9,7 +9,7 @@ nandaVersionCodeSuffix = "01"
 # library
 accompanist = "0.37.3"
 androidDesugarJdkLibs = "2.1.5"
-androidGradlePlugin = "9.5.2"
+androidGradlePlugin = "9.5.3"
 androidx-sqlite = "2.7.1"
 androidxActivity = "1.12.4"
 androidxAppCompat = "1.7.1"

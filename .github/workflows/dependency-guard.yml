@@ -59,7 +59,7 @@ jobs:
           persist-credentials: false
       - name: Install Java 21 for AppFunctions Robolectric tests
         if: matrix.module == ':feature:app-function:impl'
-        uses: actions/setup-java@v5.7.0
+        uses: actions/setup-java@v6.3.0
         with:
           distribution: temurin
           java-version: '21'

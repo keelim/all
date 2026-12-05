@@ -12,7 +12,7 @@ androidDesugarJdkLibs = "2.1.5"
 androidGradlePlugin = "9.5.3"
 androidx-sqlite = "2.7.1"
 androidxActivity = "1.13.0"
-androidxAppCompat = "1.7.1"
+androidxAppCompat = "1.8.0"
 # Runtime and compiler use the stable service-entry-point API together.
 androidxAppFunctions = "1.0.0"
 androidxBrowser = "1.9.0"

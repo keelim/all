@@ -16,7 +16,7 @@ androidxAppCompat = "1.8.0"
 # Runtime and compiler use the stable service-entry-point API together.
 androidxAppFunctions = "1.0.0"
 androidxBrowser = "1.10.0"
-androidxComposeBom = "2026.11.01"
+androidxComposeBom = "2026.12.00"
 androidxComposeRuntimeTracing = "1.13.1"
 androidxCore = "1.17.0"
 androidxCoreSplashscreen = "1.2.0"

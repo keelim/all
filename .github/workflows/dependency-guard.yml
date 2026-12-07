@@ -14,7 +14,7 @@ jobs:
       test_matrix: ${{ steps.select.outputs.test_matrix }}
       has_test_modules: ${{ steps.select.outputs.has_test_modules }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -35,7 +35,7 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.changed-apps.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-android-validation
@@ -54,7 +54,7 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.changed-apps.outputs.test_matrix) }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Install Java 21 for AppFunctions Robolectric tests

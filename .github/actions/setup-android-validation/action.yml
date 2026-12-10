@@ -15,7 +15,7 @@ runs:
       shell: bash
       run: sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0'
 
-    - uses: gradle/actions/setup-gradle@v5
+    - uses: gradle/actions/setup-gradle@v6
       with:
         cache-read-only: true
 

@@ -1,13 +1,13 @@
 """Check the SDK, generated AppFunctions contracts, runner discovery and packaged services."""
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tomllib
 import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
-SHA = '971fcd7150ca4ba04852c0b2ca0d2d0ab9468e14b03473eab19528809914c76b'
 CONTRACTS = {
     'json_formatter_app_functions.xml': ('com.keelim.appfunction.json.JsonFormatterAppFunctions#formatJson', 'com.keelim.appfunction.json.JsonFormatterAppFunctionService'),
     'health_app_functions.xml': ('com.keelim.appfunction.health.HealthAppFunctions#getHealthStatus', 'com.keelim.appfunction.health.HealthAppFunctionService'),
@@ -40,12 +40,10 @@ def configuration():
     assert sdk_minor_lookup in android and sdk_minor_lookup in multiplatform
     for name in ('KeelimMultiPlatformConventionPlugin.kt', 'KeelimMultiplatformLibraryPlugin.kt'):
         assert 'configureMultiplatformAndroid(this)' in (conventions / name).read_text()
-    for path in ('gradle/wrapper/gradle-wrapper.properties', 'build-logic/gradle/wrapper/gradle-wrapper.properties'):
-        text = (ROOT / path).read_text()
-        assert 'gradle-9.9.2-bin.zip' in text and f'distributionSha256Sum={SHA}' in text
+    subprocess.run(['sh', '.github/scripts/verify-gradle-wrapper.sh'], cwd=ROOT, check=True)
     sdk = Path(os.environ.get('ANDROID_HOME') or os.environ['ANDROID_SDK_ROOT'])
     assert (sdk / 'platforms/android-37.2/android.jar').is_file(), 'Exact SDK 37.2 was not installed'
-    print('SDK 37.2 installed. Android conventions and Gradle 9.9.2 checksums agree.')
+    print('SDK 37.2 installed and Android conventions verified.')
 
 
 def appfunctions():

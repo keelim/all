@@ -1,41 +1,49 @@
 package com.keelim.nandadiagnosis.wellness.ui
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -46,15 +54,21 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.trace
+import com.keelim.common.extensions.toUiNumber
 import com.keelim.model.wellness.Routine
 import com.keelim.nandadiagnosis.R
 import com.keelim.nandadiagnosis.wellness.WellnessUiState
 import com.keelim.nandadiagnosis.wellness.WellnessValidationError
 import com.keelim.nandadiagnosis.wellness.domain.RoutineKind
-import com.keelim.common.extensions.toUiNumber
 import java.time.LocalDate
 
 private const val WEEKLY_COMPLETIONS_PER_ROUTINE = 3
@@ -67,7 +81,7 @@ internal fun PlanScreen(
     onDeleteRoutine: (Routine) -> Unit,
     suggestion: WeeklyReviewAction?,
     onDismissSuggestion: () -> Unit,
-) {
+) = trace("PlanScreen") {
     val today = remember { LocalDate.now() }
     val todayIso = today.toString()
     val weekStart = today.minusDays(today.dayOfWeek.value.toLong() - 1)
@@ -86,18 +100,28 @@ internal fun PlanScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         floatingActionButton = {
-            FloatingActionButton(onClick = { showAddSheet = true }) {
-                Icon(
-                    imageVector = Icons.Filled.Add,
-                    contentDescription = stringResource(R.string.wellness_plan_add),
+            if (uiState.routines.isNotEmpty()) {
+                ExtendedFloatingActionButton(
+                    onClick = { showAddSheet = true },
+                    shape = CircleShape,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                    text = {
+                        Text(
+                            text = stringResource(R.string.wellness_plan_add),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                        )
+                    },
                 )
             }
         },
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 112.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item(key = "planHeader") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -105,11 +129,6 @@ internal fun PlanScreen(
                         text = stringResource(R.string.wellness_plan_title),
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onBackground,
-                    )
-                    Text(
-                        text = stringResource(R.string.wellness_plan_intro),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
                         text = stringResource(
@@ -151,31 +170,52 @@ internal fun PlanScreen(
                 }
             } else {
                 item(key = "planProgress") {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = stringResource(
-                                R.string.wellness_plan_weekly_progress,
-                                weekCompletions.toUiNumber(),
-                                weeklyTarget.toUiNumber(),
-                            ),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            text = stringResource(
-                                R.string.wellness_plan_target_description,
-                                WEEKLY_COMPLETIONS_PER_ROUTINE.toUiNumber(),
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        LinearProgressIndicator(
-                            progress = { weeklyProgress },
-                            modifier = Modifier.fillMaxWidth(),
-                            color = MaterialTheme.colorScheme.primary,
-                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                        )
+                    WellnessSummary {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(
+                                        R.string.wellness_plan_weekly_progress,
+                                        weekCompletions.toUiNumber(),
+                                        weeklyTarget.toUiNumber(),
+                                    ),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    text = stringResource(
+                                        R.string.wellness_plan_target_description,
+                                        WEEKLY_COMPLETIONS_PER_ROUTINE.toUiNumber(),
+                                    ),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Box(contentAlignment = Alignment.Center) {
+                                CircularProgressIndicator(
+                                    progress = { weeklyProgress },
+                                    modifier = Modifier.size(56.dp),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                                )
+                                Icon(
+                                    imageVector = if (weekCompletions >= weeklyTarget) Icons.Filled.Check
+                                    else Icons.Filled.DateRange,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                        }
                     }
+                }
+                item(key = "routineTitle") {
+                    SectionTitle(stringResource(R.string.wellness_routine_list_title))
                 }
                 items(uiState.routines, key = { it.id }) { routine ->
                     val completedThisWeek = uiState.completions.count { completion ->
@@ -270,73 +310,76 @@ private fun PlanCard(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val cardColor by animateColorAsState(
-        targetValue = if (completedToday) {
-            MaterialTheme.colorScheme.secondaryContainer
-        } else {
-            MaterialTheme.colorScheme.surface
-        },
-        animationSpec = tween(260),
-        label = "planCardColor",
-    )
     Card(
         modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = cardColor),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(20.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                text = routine.name,
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = routineKindLabel(routine.kind),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = stringResource(
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                RoutineHeading(routine = routine, modifier = Modifier.weight(1f))
+                IconButton(onClick = onDelete) {
+                    Icon(
+                        imageVector = Icons.Outlined.Delete,
+                        contentDescription = stringResource(R.string.wellness_routine_delete_description, routine.name),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                repeat(WEEKLY_COMPLETIONS_PER_ROUTINE) { index ->
+                    val segmentColor by animateColorAsState(
+                        targetValue = if (index < completedThisWeek) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.surfaceVariant,
+                        animationSpec = tween(260),
+                        label = "weeklyCompletion",
+                    )
+                    Box(Modifier.weight(1f).height(7.dp).background(segmentColor, CircleShape))
+                }
+            }
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                val progressDescription = stringResource(
                     R.string.wellness_plan_item_progress,
                     completedThisWeek.toUiNumber(),
                     WEEKLY_COMPLETIONS_PER_ROUTINE.toUiNumber(),
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                OutlinedButton(onClick = onToggle, modifier = Modifier.weight(1f)) {
-                    AnimatedContent(
-                        targetState = completedToday,
-                        transitionSpec = {
-                            fadeIn(tween(180)) togetherWith fadeOut(tween(100))
-                        },
-                        label = "planActionButton",
-                    ) { completed ->
-                        Text(
-                            text = stringResource(
-                                if (completed) {
-                                    R.string.wellness_action_completed
-                                } else {
-                                    R.string.wellness_action_complete
-                                },
-                            ),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                }
-                TextButton(onClick = onDelete) {
+                )
+                val completionDescription = stringResource(
+                    if (completedToday) R.string.wellness_action_completed else R.string.wellness_action_complete,
+                )
+                Text(
+                    text = progressDescription,
+                    modifier = Modifier.padding(end = 10.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(
+                    modifier = Modifier
+                        .toggleable(value = completedToday, role = Role.Checkbox) { onToggle() }
+                        .semantics {
+                            contentDescription = routine.name
+                            stateDescription = completionDescription
+                        }
+                        .heightIn(min = 48.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CompletionMark(checked = completedToday)
                     Text(
-                        text = stringResource(R.string.wellness_routine_delete),
+                        text = completionDescription,
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.error,
+                        color = if (completedToday) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -362,6 +405,7 @@ private fun AddPlanSheet(
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {

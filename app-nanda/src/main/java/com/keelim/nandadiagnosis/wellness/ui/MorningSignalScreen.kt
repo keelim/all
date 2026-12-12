@@ -6,24 +6,20 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -37,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.trace
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -88,88 +85,53 @@ internal fun MorningSignalScreen(
     onBack: () -> Unit,
     onEnabledChange: (Boolean) -> Unit,
     onTimeChange: (Int, Int) -> Unit,
-) {
+) = trace("MorningSignalScreen") {
     var showTimePicker by rememberSaveable { mutableStateOf(false) }
     val settings = uiState.settings
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         item(key = "morningSignalHeader") {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.wellness_back),
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.morning_signal_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-                Text(
-                    text = stringResource(R.string.morning_signal_description),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            ToolHeader(
+                title = stringResource(R.string.morning_signal_title),
+                description = stringResource(R.string.morning_signal_description),
+                onBack = onBack,
+            )
         }
         item(key = "morningSignalSettings") {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(18.dp),
+            WellnessSummary {
+                WellnessSwitchRow(
+                    title = stringResource(R.string.morning_signal_enabled),
+                    checked = settings.enabled,
+                    onCheckedChange = onEnabledChange,
+                    description = stringResource(
+                        if (settings.enabled) R.string.morning_signal_enabled_description
+                        else R.string.morning_signal_disabled_description,
+                    ),
+                )
+                Button(
+                    onClick = { showTimePicker = true },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp),
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.morning_signal_enabled),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Text(
-                                text = stringResource(
-                                    if (settings.enabled) {
-                                        R.string.morning_signal_enabled_description
-                                    } else {
-                                        R.string.morning_signal_disabled_description
-                                    },
-                                ),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Switch(
-                            checked = settings.enabled,
-                            onCheckedChange = onEnabledChange,
-                        )
-                    }
-                    Button(
-                        onClick = { showTimePicker = true },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(
-                            text = stringResource(
-                                R.string.morning_signal_time,
-                                settings.hour,
-                                settings.minute,
-                            ),
-                        )
-                    }
                     Text(
-                        text = stringResource(R.string.morning_signal_schedule_note),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = stringResource(R.string.morning_signal_time, settings.hour, settings.minute),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                    Icon(
+                        imageVector = Icons.Filled.Edit,
+                        contentDescription = stringResource(R.string.morning_signal_time_title),
+                        modifier = Modifier.padding(start = 12.dp).size(20.dp),
                     )
                 }
+                Text(
+                    text = stringResource(R.string.morning_signal_schedule_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
         uiState.message?.let { message ->
@@ -199,7 +161,13 @@ internal fun MorningSignalScreen(
         )
         AlertDialog(
             onDismissRequest = { showTimePicker = false },
-            title = { Text(stringResource(R.string.morning_signal_time_title)) },
+            title = {
+                Text(
+                    text = stringResource(R.string.morning_signal_time_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            },
             text = { TimePicker(state = timePickerState) },
             confirmButton = {
                 TextButton(
@@ -208,12 +176,20 @@ internal fun MorningSignalScreen(
                         showTimePicker = false
                     },
                 ) {
-                    Text(stringResource(R.string.morning_signal_confirm))
+                    Text(
+                        text = stringResource(R.string.morning_signal_confirm),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showTimePicker = false }) {
-                    Text(stringResource(R.string.wellness_cancel))
+                    Text(
+                        text = stringResource(R.string.wellness_cancel),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
                 }
             },
         )

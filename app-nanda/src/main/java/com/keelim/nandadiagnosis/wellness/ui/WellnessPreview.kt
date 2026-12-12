@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -21,6 +19,9 @@ import com.keelim.nandadiagnosis.wellness.morning.MorningSignalSettings
 import com.keelim.nandadiagnosis.wellness.morning.MorningSignalUiState
 import java.time.LocalDate
 
+@Preview(name = "Today · Japanese", widthDp = 360, heightDp = 800, locale = "ja")
+@Preview(name = "Today · large text", widthDp = 360, heightDp = 800, locale = "ko", fontScale = 1.5f)
+@Preview(name = "Today · compact", widthDp = 320, heightDp = 640, locale = "en")
 @Preview(name = "Today · no records", showBackground = true, widthDp = 412, heightDp = 892, locale = "ko")
 @Composable
 private fun TodayNoRecordsPreview() {
@@ -42,6 +43,7 @@ private fun TodayPopulatedPrivacyPreview() {
 private fun TodayOverviewPreview() {
     WellnessPreviewShell(
         state = sampleWellnessUiState,
+        initialPrivacyMode = false,
         todayListState = rememberLazyListState(initialFirstVisibleItemIndex = 1),
     )
 }
@@ -110,7 +112,6 @@ private fun DailyCheckInDetailsSheetPreview() {
     WellnessPreviewShell(state = sampleWellnessUiState, showCheckInSheet = true, checkInSheetStep = 2)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun WellnessPreviewShell(
     state: WellnessUiState,
@@ -143,7 +144,6 @@ private fun WellnessPreviewShell(
                 DailyCheckInSheet(
                     initial = null,
                     initialStep = checkInSheetStep,
-                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                     onDismiss = {},
                     onDelete = null,
                     onSave = {},

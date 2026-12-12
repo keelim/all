@@ -1,42 +1,46 @@
 package com.keelim.nandadiagnosis.wellness.ui
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -44,12 +48,12 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,21 +61,26 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.trace
 import com.keelim.common.extensions.toUiNumber
 import com.keelim.model.wellness.CareCheckIn
 import com.keelim.model.wellness.CareCondition
+import com.keelim.model.wellness.DailyCheckIn
 import com.keelim.model.wellness.Routine
 import com.keelim.nandadiagnosis.R
 import com.keelim.nandadiagnosis.wellness.WellnessUiState
-import com.keelim.model.wellness.DailyCheckIn
 import com.keelim.nandadiagnosis.wellness.domain.InsightCalculator
 import com.keelim.nandadiagnosis.wellness.domain.WellnessRules
 import java.time.LocalDate
@@ -87,8 +96,9 @@ internal fun TodayScreen(
     onSetRoutineCompletion: (Routine, Boolean, Int?) -> Unit,
     showCheckIn: Boolean,
     onShowCheckInChange: (Boolean) -> Unit,
+    onOpenPlan: () -> Unit,
     listState: LazyListState? = null,
-) {
+) = trace("TodayScreen") {
     val today = remember { LocalDate.now() }
     val todayIso = today.toString()
     val todayCheckIn = uiState.checkIns.firstOrNull { it.localDate == todayIso }
@@ -128,8 +138,8 @@ internal fun TodayScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             state = listState ?: rememberLazyListState(),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(22.dp),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (uiState.isLoading) {
                 item(key = "loading") {
@@ -142,6 +152,7 @@ internal fun TodayScreen(
             }
             item(key = "checkIn") {
                 CheckInCard(
+                    date = today,
                     checkIn = todayCheckIn,
                     privacyMode = privacyMode,
                     onClick = { onShowCheckInChange(true) },
@@ -162,7 +173,30 @@ internal fun TodayScreen(
                 )
             }
             item(key = "actionsTitle") {
-                SectionTitle(stringResource(R.string.wellness_today_actions))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.wellness_today_actions),
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                    TextButton(onClick = onOpenPlan) {
+                        Text(
+                            text = stringResource(R.string.wellness_tab_plan),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = null,
+                            modifier = Modifier.padding(start = 6.dp).size(18.dp),
+                        )
+                    }
+                }
             }
             if (visibleRoutines.isEmpty()) {
                 item(key = "actionsEmpty") {
@@ -295,66 +329,38 @@ private fun CareWeatherSection(
     }
 
     Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            SectionTitle(stringResource(R.string.wellness_care_weather_title))
             Text(
-                text = stringResource(R.string.wellness_care_weather_title),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-            Text(
-                text = WellnessUiFormat.date(date),
+                text = stringResource(
+                    when (selectedCondition) {
+                        null -> R.string.wellness_care_weather_helper
+                        CareCondition.COMFORTABLE -> R.string.wellness_care_comfortable_caption
+                        CareCondition.AWARE -> R.string.wellness_care_aware_caption
+                        CareCondition.NEEDS_ATTENTION -> R.string.wellness_care_needs_attention_caption
+                    },
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Image(
-            painter = painterResource(R.drawable.care_weather_orb),
-            contentDescription = null,
-            modifier = Modifier.size(228.dp),
-        )
-        Text(
-            text = stringResource(R.string.wellness_care_weather_helper),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
         Row(
-            modifier = Modifier.fillMaxWidth().selectableGroup(),
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             CareCondition.entries.forEach { condition ->
-                val label = stringResource(condition.labelRes)
-                val caption = stringResource(
-                    when (condition) {
-                        CareCondition.COMFORTABLE -> R.string.wellness_care_comfortable_caption
-                        CareCondition.AWARE -> R.string.wellness_care_aware_caption
-                        CareCondition.NEEDS_ATTENTION ->
-                            R.string.wellness_care_needs_attention_caption
-                    },
-                )
-                val icon = when (condition) {
-                    CareCondition.COMFORTABLE -> Icons.Filled.CheckCircle
-                    CareCondition.AWARE -> Icons.Filled.Info
-                    CareCondition.NEEDS_ATTENTION -> Icons.Filled.Warning
-                }
                 CareConditionChoice(
-                    label = label,
-                    caption = caption,
-                    icon = icon,
+                    condition = condition,
                     selected = selectedCondition == condition,
                     onClick = {
                         hasLocalEdits = true
                         conditionName = condition.name
                         onSave(condition, null, null, null)
                     },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
             }
         }
@@ -363,17 +369,13 @@ private fun CareWeatherSection(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = stringResource(R.string.wellness_care_optional_tags),
+                text = stringResource(
+                    if (selectedCondition == null) R.string.wellness_care_choose_condition
+                    else R.string.wellness_care_optional_tags,
+                ),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            AnimatedVisibility(visible = selectedCondition == null) {
-                Text(
-                    text = stringResource(R.string.wellness_care_choose_condition),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
             Row(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -428,76 +430,62 @@ internal val CareCondition.labelRes: Int
 
 @Composable
 private fun CareConditionChoice(
-    label: String,
-    caption: String,
-    icon: ImageVector,
+    condition: CareCondition,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val colors = MaterialTheme.colorScheme
+    val (icon, tint) = when (condition) {
+        CareCondition.COMFORTABLE -> R.drawable.ic_sun to colors.secondary
+        CareCondition.AWARE -> R.drawable.ic_cloud to colors.primary
+        CareCondition.NEEDS_ATTENTION -> R.drawable.ic_rain to colors.tertiary
+    }
     val accentColor by animateColorAsState(
-        targetValue = if (selected) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.outlineVariant
-        },
+        targetValue = if (selected) colors.primary else colors.outlineVariant,
         animationSpec = tween(220),
         label = "careConditionAccent",
     )
     val containerColor by animateColorAsState(
-        targetValue = if (selected) {
-            MaterialTheme.colorScheme.primaryContainer
-        } else {
-            MaterialTheme.colorScheme.surface
-        },
+        targetValue = if (selected) colors.primaryContainer else colors.surface,
         animationSpec = tween(220),
         label = "careConditionContainer",
     )
-
-    Column(
-        modifier = modifier.selectable(
-            selected = selected,
-            role = Role.RadioButton,
-            onClick = onClick,
-        ).padding(vertical = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+    val shape = RoundedCornerShape(18.dp)
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .background(containerColor)
+            .border(if (selected) 2.dp else 1.dp, accentColor, shape)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        contentAlignment = Alignment.Center,
     ) {
-        Surface(
-            modifier = Modifier.size(88.dp),
-            shape = CircleShape,
-            color = containerColor,
-            border = BorderStroke(if (selected) 2.dp else 1.dp, accentColor),
+        Column(
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(38.dp),
-                    tint = if (selected) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                )
-            }
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = null,
+                modifier = Modifier.size(30.dp),
+                tint = tint,
+            )
+            Text(
+                text = stringResource(condition.labelRes),
+                style = MaterialTheme.typography.labelLarge.copy(lineBreak = LineBreak.Heading),
+                color = if (selected) colors.primary else colors.onSurface,
+                textAlign = TextAlign.Center,
+            )
         }
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = if (selected) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.onSurface
-            },
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            text = caption,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
+        if (selected) {
+            Icon(
+                imageVector = Icons.Filled.Check,
+                contentDescription = null,
+                modifier = Modifier.align(Alignment.TopEnd).padding(7.dp).size(16.dp),
+                tint = colors.primary,
+            )
+        }
     }
 }
 
@@ -512,6 +500,7 @@ private fun CareTagChip(
         selected = selected,
         onClick = onClick,
         enabled = enabled,
+        shape = CircleShape,
         leadingIcon = if (selected) {
             {
                 Icon(
@@ -539,66 +528,90 @@ private fun CareTagChip(
 
 @Composable
 private fun CheckInCard(
+    date: LocalDate,
     checkIn: DailyCheckIn?,
     privacyMode: Boolean,
     onClick: () -> Unit,
 ) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        shape = RoundedCornerShape(22.dp),
-    ) {
+    WellnessSummary {
         AnimatedContent(
             targetState = checkIn,
-            transitionSpec = {
-                fadeIn(tween(220)) togetherWith fadeOut(tween(120))
-            },
+            transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(120)) },
             label = "checkInCard",
-        ) {
-            currentCheckIn ->
+        ) { current ->
             Column(
-                modifier = Modifier.fillMaxWidth().padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Text(
-                    text = stringResource(
-                        if (currentCheckIn == null) {
-                            R.string.wellness_checkin_title
-                        } else {
-                            R.string.wellness_checkin_complete
-                        },
-                    ),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                if (currentCheckIn == null) {
-                    Text(
-                        text = stringResource(R.string.wellness_checkin_description),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                } else {
+                BoxWithConstraints {
+                    val fontScale = LocalDensity.current.fontScale
+                    val orbSize = when {
+                        maxWidth >= 300.dp * fontScale -> if (current == null) 92.dp else 62.dp
+                        maxWidth >= 280.dp * fontScale -> 56.dp
+                        else -> null
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(if (orbSize == null) 0.dp else 12.dp),
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.DateRange,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Text(
+                                    text = WellnessUiFormat.date(date),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Text(
+                                text = stringResource(
+                                    if (current == null) R.string.wellness_checkin_title
+                                    else R.string.wellness_checkin_complete,
+                                ),
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            if (current == null) {
+                                Text(
+                                    text = stringResource(R.string.wellness_checkin_description),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        if (orbSize != null) {
+                            Image(
+                                painter = painterResource(R.drawable.care_weather_orb),
+                                contentDescription = null,
+                                modifier = Modifier.size(orbSize).clip(CircleShape),
+                            )
+                        }
+                    }
+                }
+                if (current != null) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        ConditionSummary(
-                            label = stringResource(R.string.wellness_condition_sleep),
-                            value = currentCheckIn.sleep,
-                            privacyMode = privacyMode,
-                            modifier = Modifier.weight(1f),
-                        )
-                        ConditionSummary(
-                            label = stringResource(R.string.wellness_condition_stress),
-                            value = currentCheckIn.stress,
-                            privacyMode = privacyMode,
-                            modifier = Modifier.weight(1f),
-                        )
-                        ConditionSummary(
-                            label = stringResource(R.string.wellness_condition_energy),
-                            value = currentCheckIn.energy,
-                            privacyMode = privacyMode,
-                            modifier = Modifier.weight(1f),
-                        )
+                        listOf(ConditionMetric.SLEEP, ConditionMetric.STRESS, ConditionMetric.ENERGY).forEach { metric ->
+                            ConditionSummary(
+                                label = metricLabel(metric),
+                                value = current.valueFor(metric),
+                                privacyMode = privacyMode,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
                     }
                 }
                 Button(
@@ -607,14 +620,17 @@ private fun CheckInCard(
                 ) {
                     Text(
                         text = stringResource(
-                            if (currentCheckIn == null) {
-                                R.string.wellness_checkin_start
-                            } else {
-                                R.string.wellness_checkin_edit
-                            },
+                            if (current == null) R.string.wellness_checkin_start else R.string.wellness_checkin_edit,
                         ),
-                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.weight(1f, fill = false),
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onPrimary,
+                        textAlign = TextAlign.Center,
+                    )
+                    Icon(
+                        imageVector = if (current == null) Icons.AutoMirrored.Filled.ArrowForward else Icons.Filled.Edit,
+                        contentDescription = null,
+                        modifier = Modifier.padding(start = 10.dp).size(20.dp),
                     )
                 }
             }
@@ -642,7 +658,7 @@ private fun ConditionSummary(
             text = if (privacyMode) {
                 stringResource(R.string.wellness_hidden)
             } else {
-                value.toString()
+                value.toUiNumber()
             },
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
@@ -658,70 +674,30 @@ private fun TodayActionCard(
     modifier: Modifier = Modifier,
 ) {
     val cardColor by animateColorAsState(
-        targetValue = if (isComplete) {
-            MaterialTheme.colorScheme.secondaryContainer
-        } else {
-            MaterialTheme.colorScheme.surface
-        },
+        targetValue = if (isComplete) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
         animationSpec = tween(260),
         label = "todayActionCardColor",
     )
-    Card(
+    val actionState = stringResource(
+        if (isComplete) R.string.wellness_action_completed else R.string.wellness_action_complete,
+    )
+    Surface(
         modifier = modifier,
-        colors = CardDefaults.cardColors(
-            containerColor = cardColor,
-        ),
-        shape = RoundedCornerShape(20.dp),
+        color = cardColor,
+        shape = RoundedCornerShape(18.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .toggleable(value = isComplete, role = Role.Checkbox) { onToggle() }
+                .semantics { stateDescription = actionState }
+                .padding(horizontal = 16.dp, vertical = 18.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = routine.name,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = routineKindLabel(routine.kind),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            OutlinedButton(
-                onClick = onToggle,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            ) {
-                AnimatedContent(
-                    targetState = isComplete,
-                    transitionSpec = {
-                        fadeIn(tween(180)) togetherWith fadeOut(tween(100))
-                    },
-                    label = "todayActionButton",
-                ) { completed ->
-                    Text(
-                        text = stringResource(
-                            if (completed) {
-                                R.string.wellness_action_completed
-                            } else {
-                                R.string.wellness_action_complete
-                            },
-                        ),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
-            AnimatedVisibility(
-                visible = isComplete,
-                enter = fadeIn(tween(220)) + expandVertically(tween(220)),
-                exit = fadeOut(tween(120)) + shrinkVertically(tween(180)),
-            ) {
-                Text(
-                    text = stringResource(R.string.wellness_action_feedback),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.secondary,
-                )
-            }
+            RoutineHeading(routine = routine, modifier = Modifier.weight(1f))
+            CompletionMark(checked = isComplete)
         }
     }
 }

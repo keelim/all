@@ -25,39 +25,37 @@ fun RoutineAdBanner(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val isPreviewMode = LocalInspectionMode.current
+    if (!canLoadAd || LocalInspectionMode.current) return
 
     BoxWithConstraints(
-        modifier = modifier.height(100.dp),
+        modifier = modifier,
         contentAlignment = Alignment.Center,
     ) {
-        if (canLoadAd && !isPreviewMode) {
-            val adWidth = maxWidth.value.toInt().coerceAtLeast(1)
-            val adSize =
-                remember(context, adWidth) {
-                    AdSize.getLargeAnchoredAdaptiveBannerAdSize(context, adWidth)
-                }
-            key(adWidth) {
-                AndroidView(
-                    modifier = Modifier.fillMaxWidth().height(adSize.height.dp),
-                    factory = { viewContext ->
-                        AdView(viewContext).apply {
-                            loadAd(
-                                BannerAdRequest.Builder(
-                                    if (BuildConfig.DEBUG) {
-                                        BuildConfig.AD_NANDA_TEST_BANNER_ID
-                                    } else {
-                                        BuildConfig.AD_NANDA_BANNER_ID
-                                    },
-                                    adSize,
-                                ).build(),
-                                object : AdLoadCallback<BannerAd> {},
-                            )
-                        }
-                    },
-                    onRelease = AdView::destroy,
-                )
+        val adWidth = maxWidth.value.toInt().coerceAtLeast(1)
+        val adSize =
+            remember(context, adWidth) {
+                AdSize.getLargeAnchoredAdaptiveBannerAdSize(context, adWidth)
             }
+        key(adWidth) {
+            AndroidView(
+                modifier = Modifier.fillMaxWidth().height(adSize.height.dp),
+                factory = { viewContext ->
+                    AdView(viewContext).apply {
+                        loadAd(
+                            BannerAdRequest.Builder(
+                                if (BuildConfig.DEBUG) {
+                                    BuildConfig.AD_NANDA_TEST_BANNER_ID
+                                } else {
+                                    BuildConfig.AD_NANDA_BANNER_ID
+                                },
+                                adSize,
+                            ).build(),
+                            object : AdLoadCallback<BannerAd> {},
+                        )
+                    }
+                },
+                onRelease = AdView::destroy,
+            )
         }
     }
 }

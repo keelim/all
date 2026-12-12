@@ -99,14 +99,14 @@
     <string name="wellness_tab_plan">Plan</string>
     <string name="wellness_tab_insights">Insights</string>
     <string name="wellness_tab_tools">Tools</string>
-    <string name="wellness_privacy_on">Privacy mode on</string>
-    <string name="wellness_privacy_off">Privacy mode off</string>
+    <string name="wellness_privacy_on">Privacy on</string>
+    <string name="wellness_privacy_off">Privacy off</string>
     <string name="wellness_hidden">Hidden</string>
 
     <string name="wellness_today_greeting">Good morning</string>
     <string name="wellness_today_intro">Would you like to check in with yourself?</string>
     <string name="wellness_care_weather_title">Today’s care weather</string>
-    <string name="wellness_care_weather_helper">Log how your body feels with one tap.\nYour record stays private to you.</string>
+    <string name="wellness_care_weather_helper">Log how your body feels with one tap.</string>
     <string name="wellness_care_comfortable">Comfortable</string>
     <string name="wellness_care_comfortable_caption">Feels usual</string>
     <string name="wellness_care_aware">A little noticeable</string>
@@ -114,7 +114,7 @@
     <string name="wellness_care_needs_attention">Needs attention</string>
     <string name="wellness_care_needs_attention_caption">Feels different</string>
     <string name="wellness_care_optional_tags">Optional (select multiple)</string>
-    <string name="wellness_care_choose_condition">Choose a condition to enable tags.</string>
+    <string name="wellness_care_choose_condition">Select a condition to add tags.</string>
     <string name="wellness_care_tag_sweat">Sweat</string>
     <string name="wellness_care_tag_friction">Friction</string>
     <string name="wellness_care_tag_dryness">Dryness</string>
@@ -123,7 +123,7 @@
     <string name="wellness_today_actions_empty">No action plan yet. Add one small action from Plan.</string>
     <string name="wellness_checkin_title">Daily condition check-in</string>
     <string name="wellness_checkin_complete">Today’s check-in is complete</string>
-    <string name="wellness_checkin_description">Record sleep, stress, and energy in about 30 seconds.</string>
+    <string name="wellness_checkin_description">Record your sleep, stress and energy.</string>
     <string name="wellness_checkin_start">Start 30-second check-in</string>
     <string name="wellness_checkin_edit">Edit record</string>
     <string name="wellness_checkin_saved">Today’s record was saved.</string>
@@ -211,7 +211,7 @@
     <string name="wellness_tools_privacy">Privacy</string>
     <string name="wellness_tools_app_lock">App lock</string>
     <string name="wellness_tools_recent_blur">Hide recent-app preview</string>
-    <string name="wellness_tools_capture">Screen capture setting</string>
+    <string name="wellness_tools_capture">Block screenshots</string>
     <string name="wellness_tools_data">Data</string>
     <string name="wellness_tools_export">Export data</string>
     <string name="wellness_tools_delete_all">Delete all data</string>
@@ -251,4 +251,8 @@
     <string name="wellness_show_trend_values">Show values by date</string>
     <string name="wellness_hide_trend_values">Hide values by date</string>
     <string name="wellness_plan_target_description">Weekly goal: %1$s completions per action</string>
+    <string name="wellness_tools_privacy_hint">Hides record details and toggles both screen protections.</string>
+    <string name="wellness_tools_lock_hint">Use device authentication to unlock the app.</string>
+    <string name="wellness_tools_plan">Routines and medication</string>
+    <string name="wellness_record_hint">Tap a day with a filled dot to see your records.</string>
 </resources>

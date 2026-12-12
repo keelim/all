@@ -99,14 +99,14 @@
     <string name="wellness_tab_plan">플랜</string>
     <string name="wellness_tab_insights">인사이트</string>
     <string name="wellness_tab_tools">더보기</string>
-    <string name="wellness_privacy_on">프라이버시 모드 켜짐</string>
-    <string name="wellness_privacy_off">프라이버시 모드 꺼짐</string>
+    <string name="wellness_privacy_on">프라이버시 켜짐</string>
+    <string name="wellness_privacy_off">프라이버시 꺼짐</string>
     <string name="wellness_hidden">숨김</string>
 
     <string name="wellness_today_greeting">좋은 아침이에요</string>
     <string name="wellness_today_intro">오늘 컨디션을 가볍게 확인해 볼까요?</string>
     <string name="wellness_care_weather_title">오늘의 케어 날씨</string>
-    <string name="wellness_care_weather_helper">오늘 몸 상태를 한 번의 탭으로 기록해요.\n기록은 오직 나에게만 보여요.</string>
+    <string name="wellness_care_weather_helper">한 번의 탭으로 오늘 몸 상태를 기록해요.</string>
     <string name="wellness_care_comfortable">편안해요</string>
     <string name="wellness_care_comfortable_caption">지금은 괜찮아요</string>
     <string name="wellness_care_aware">조금 신경 쓰여요</string>
@@ -114,7 +114,7 @@
     <string name="wellness_care_needs_attention">확인이 필요해요</string>
     <string name="wellness_care_needs_attention_caption">평소와 달라요</string>
     <string name="wellness_care_optional_tags">선택 사항 (복수 선택 가능)</string>
-    <string name="wellness_care_choose_condition">상태를 먼저 선택하면 태그를 기록할 수 있어요.</string>
+    <string name="wellness_care_choose_condition">상태를 선택하면 태그를 추가할 수 있어요.</string>
     <string name="wellness_care_tag_sweat">땀</string>
     <string name="wellness_care_tag_friction">마찰</string>
     <string name="wellness_care_tag_dryness">건조함</string>
@@ -123,7 +123,7 @@
     <string name="wellness_today_actions_empty">아직 행동 플랜이 없어요. 플랜에서 작은 행동 하나를 추가해 보세요.</string>
     <string name="wellness_checkin_title">오늘 컨디션 체크인</string>
     <string name="wellness_checkin_complete">오늘 체크인 완료</string>
-    <string name="wellness_checkin_description">수면과 스트레스, 에너지를 30초 동안 기록해 보세요.</string>
+    <string name="wellness_checkin_description">수면과 스트레스, 에너지를 기록해 보세요.</string>
     <string name="wellness_checkin_start">30초 체크인 시작</string>
     <string name="wellness_checkin_edit">기록 수정</string>
     <string name="wellness_checkin_saved">오늘 기록을 저장했어요.</string>
@@ -211,7 +211,7 @@
     <string name="wellness_tools_privacy">프라이버시</string>
     <string name="wellness_tools_app_lock">앱 잠금</string>
     <string name="wellness_tools_recent_blur">최근 앱 화면 가리기</string>
-    <string name="wellness_tools_capture">화면 캡처 설정</string>
+    <string name="wellness_tools_capture">화면 캡처 차단</string>
     <string name="wellness_tools_data">데이터</string>
     <string name="wellness_tools_export">데이터 내보내기</string>
     <string name="wellness_tools_delete_all">전체 데이터 삭제</string>
@@ -251,4 +251,8 @@
     <string name="wellness_show_trend_values">날짜별 값 보기</string>
     <string name="wellness_hide_trend_values">날짜별 값 접기</string>
     <string name="wellness_plan_target_description">행동마다 주 %1$s회가 목표예요.</string>
+    <string name="wellness_tools_privacy_hint">기록의 상세 내용을 가리고, 최근 앱 화면 가리기와 화면 캡처 차단을 함께 켜거나 꺼요.</string>
+    <string name="wellness_tools_lock_hint">기기 인증으로 앱 잠금을 해제해요.</string>
+    <string name="wellness_tools_plan">루틴·복용 관리</string>
+    <string name="wellness_record_hint">점이 채워진 날짜를 누르면 기록을 볼 수 있어요.</string>
 </resources>

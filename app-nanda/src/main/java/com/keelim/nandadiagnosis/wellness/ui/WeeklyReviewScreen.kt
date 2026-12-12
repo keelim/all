@@ -2,17 +2,24 @@ package com.keelim.nandadiagnosis.wellness.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -33,21 +40,39 @@ internal fun WeeklyReviewCard(
     privacyMode: Boolean,
     onOpenReview: () -> Unit,
 ) {
-    InsightSectionCard(title = stringResource(R.string.wellness_review_title)) {
+    WellnessSummary {
+        Text(
+            text = stringResource(R.string.wellness_review_title),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
         when {
             privacyMode -> WeeklyReviewLine(stringResource(R.string.wellness_review_private))
             review == null -> LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             else -> {
                 WeeklyReviewLine(weekRange(review))
-                WeeklyReviewLine(
-                    stringResource(R.string.wellness_review_recorded_days, review.recordedDays.toUiNumber()),
-                )
-                TextButton(onClick = onOpenReview) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(
-                        text = stringResource(R.string.wellness_review_open),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
+                        text = stringResource(R.string.wellness_review_recorded_days, review.recordedDays.toUiNumber()),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
+                    TextButton(onClick = onOpenReview) {
+                        Text(
+                            text = stringResource(R.string.wellness_review_open),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = null,
+                            modifier = Modifier.padding(start = 6.dp).size(18.dp),
+                        )
+                    }
                 }
             }
         }

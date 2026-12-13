@@ -36,27 +36,8 @@ debug-log.json
 # Local review state and backups
 .dryforge/
 
-# Local documentation remains private except explicit operational guides
-/docs/*
-!/docs/architecture.md
-!/docs/business-rules.md
-!/docs/security.md
-!/docs/standards.md
-!/docs/engineering-notes.md
-!/docs/operations.md
-!/docs/contracts.md
-!/docs/AGENTS.md
-!/docs/DEVELOPMENT.md
-!/docs/MODULE_DEPENDENCIES.md
-!/docs/tracking/
-/docs/tracking/*
-!/docs/tracking/status.md
-!/docs/tracking/findings.md
-!/docs/tracking/decisions/
-/docs/tracking/decisions/*
-!/docs/tracking/decisions/index.md
-!/docs/tracking/decisions/0001-shared-ui-boundary.md
-!/docs/tracking/decisions/0002-focused-module-checks.md
+# Documentation moved to external OKF bundle (~/Desktop/docs/okf/all)
+/docs/
 
 # Rust build output
 /all-rust-lib/target/

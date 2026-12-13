@@ -46,6 +46,7 @@ import com.keelim.nandadiagnosis.wellness.morning.MorningSignalViewModel
 internal fun MorningSignalRoute(
     onBack: () -> Unit,
     viewModel: MorningSignalViewModel = hiltViewModel(),
+    contentPadding: PaddingValues = PaddingValues(),
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -75,6 +76,7 @@ internal fun MorningSignalRoute(
             }
         },
         onTimeChange = viewModel::setTime,
+        contentPadding = contentPadding,
     )
 }
 
@@ -85,13 +87,14 @@ internal fun MorningSignalScreen(
     onBack: () -> Unit,
     onEnabledChange: (Boolean) -> Unit,
     onTimeChange: (Int, Int) -> Unit,
+    contentPadding: PaddingValues = PaddingValues(),
 ) = trace("MorningSignalScreen") {
     var showTimePicker by rememberSaveable { mutableStateOf(false) }
     val settings = uiState.settings
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
+        contentPadding = contentPadding.plus(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         item(key = "morningSignalHeader") {

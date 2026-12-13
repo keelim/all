@@ -67,6 +67,7 @@ internal fun InsightsScreen(
     isActive: Boolean,
     onOpenCheckIn: () -> Unit,
     onChooseAction: (WeeklyReviewAction) -> Unit,
+    contentPadding: PaddingValues = PaddingValues(),
 ) = trace("InsightsScreen") {
     var periodDays by rememberSaveable { mutableIntStateOf(7) }
     var metric by rememberSaveable { mutableStateOf(ConditionMetric.SLEEP) }
@@ -100,6 +101,7 @@ internal fun InsightsScreen(
                 showWeeklyReview = false
                 onChooseAction(action)
             },
+            contentPadding = contentPadding,
         )
         return@trace
     }
@@ -114,7 +116,7 @@ internal fun InsightsScreen(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         state = insightsListState,
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
+        contentPadding = contentPadding.plus(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item(key = "insightsHeader") {

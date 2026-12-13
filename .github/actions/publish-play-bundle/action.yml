@@ -30,7 +30,7 @@ runs:
   using: composite
   steps:
     - name: Sign AAB
-      uses: keelim/upload-google-play@v0.0.8
+      uses: keelim/upload-google-play@v1
       with:
         type: sign
         releaseDirectory: ${{ inputs.app-module }}/build/outputs/bundle/release
@@ -46,7 +46,7 @@ runs:
       run: printf '%s\n' "$SERVICE_ACCOUNT_JSON" > service_account.json
 
     - name: Deploy to Play Store
-      uses: keelim/upload-google-play@v0.0.8
+      uses: keelim/upload-google-play@v1
       with:
         type: upload
         serviceAccountJson: service_account.json

@@ -46,9 +46,10 @@ fun Project.configureAndroidCompose(
     }
 
     with(composeCompilerGradlePluginExtension) {
-        featureFlags.add(
-            ComposeFeatureFlag.PausableComposition.disabled()
-        )
+        // Keep the existing opt-out while Kotlin 2.5 still supports it.
+        @Suppress("DEPRECATION_ERROR")
+        val disablePausableComposition = ComposeFeatureFlag.PausableComposition.disabled()
+        featureFlags.add(disablePausableComposition)
         reportsDestination = layout.buildDirectory.dir("compose_compiler")
         stabilityConfigurationFiles.add(
             rootProject.layout.projectDirectory.file("compose_compiler_config.conf")

@@ -62,6 +62,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -311,19 +312,19 @@ private fun CareWeatherSection(
     privacyMode: Boolean,
     onSave: (CareCondition, Boolean?, Boolean?, Boolean?) -> Unit,
 ) {
-    var conditionName by remember(date, privacyMode) {
+    var conditionName by rememberSaveable(date.toString(), privacyMode) {
         mutableStateOf(checkIn?.condition?.name.takeUnless { privacyMode })
     }
-    var sweat by remember(date, privacyMode) {
+    var sweat by rememberSaveable(date.toString(), privacyMode) {
         mutableStateOf(checkIn?.sweat?.takeUnless { privacyMode } ?: false)
     }
-    var friction by remember(date, privacyMode) {
+    var friction by rememberSaveable(date.toString(), privacyMode) {
         mutableStateOf(checkIn?.friction?.takeUnless { privacyMode } ?: false)
     }
-    var dryness by remember(date, privacyMode) {
+    var dryness by rememberSaveable(date.toString(), privacyMode) {
         mutableStateOf(checkIn?.dryness?.takeUnless { privacyMode } ?: false)
     }
-    var hasLocalEdits by remember(date, privacyMode) { mutableStateOf(false) }
+    var hasLocalEdits by rememberSaveable(date.toString(), privacyMode) { mutableStateOf(false) }
     val selectedCondition = conditionName?.let { name ->
         CareCondition.entries.firstOrNull { it.name == name }
     }

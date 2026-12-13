@@ -98,7 +98,10 @@ internal fun PlanScreen(
         label = "planWeeklyProgress",
     )
     var showAddSheet by rememberSaveable { mutableStateOf(false) }
-    var pendingDelete by remember { mutableStateOf<Routine?>(null) }
+    var pendingDeleteId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val pendingDelete = pendingDeleteId?.let { id ->
+        uiState.routines.firstOrNull { it.id == id }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -238,7 +241,7 @@ internal fun PlanScreen(
                         onToggle = {
                             onSetRoutineCompletion(routine, !completedToday, null)
                         },
-                        onDelete = { pendingDelete = routine },
+                        onDelete = { pendingDeleteId = routine.id },
                         modifier = Modifier.animateItem(),
                     )
                 }
@@ -263,7 +266,7 @@ internal fun PlanScreen(
 
     pendingDelete?.let { routine ->
         AlertDialog(
-            onDismissRequest = { pendingDelete = null },
+            onDismissRequest = { pendingDeleteId = null },
             title = {
                 Text(
                     text = stringResource(R.string.wellness_routine_delete_title),
@@ -284,7 +287,7 @@ internal fun PlanScreen(
             confirmButton = {
                 TextButton(onClick = {
                     onDeleteRoutine(routine)
-                    pendingDelete = null
+                    pendingDeleteId = null
                 }) {
                     Text(
                         text = stringResource(R.string.wellness_confirm_delete),
@@ -294,7 +297,7 @@ internal fun PlanScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { pendingDelete = null }) {
+                TextButton(onClick = { pendingDeleteId = null }) {
                     Text(
                         text = stringResource(R.string.wellness_cancel),
                         style = MaterialTheme.typography.labelLarge,

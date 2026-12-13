@@ -75,6 +75,8 @@ internal fun ToolsScreen(
     onPrivacyModeChange: (Boolean) -> Unit,
     onSaveMeasurement: (String, String, MeasurementState) -> Boolean,
     onOpenCheckIn: () -> Unit,
+    privacyOptionsRequired: Boolean = false,
+    onOpenAdPrivacyOptions: () -> Unit = {},
     privacySettings: PrivacySettings = PrivacySettings(
         appLockEnabled = false,
         obscureRecentApps = true,
@@ -214,6 +216,14 @@ internal fun ToolsScreen(
                         onUpdatePrivacySettings(privacySettings.copy(blockScreenshots = enabled))
                     },
                 )
+                if (privacyOptionsRequired) {
+                    ToolDivider()
+                    ToolButton(
+                        title = stringResource(R.string.wellness_tools_ad_privacy_options),
+                        icon = Icons.Outlined.Lock,
+                        onClick = onOpenAdPrivacyOptions,
+                    )
+                }
             }
         }
         item(key = "dataTools") {

@@ -212,6 +212,7 @@
     <string name="wellness_tools_app_lock">App lock</string>
     <string name="wellness_tools_recent_blur">Hide recent-app preview</string>
     <string name="wellness_tools_capture">Block screenshots</string>
+    <string name="wellness_tools_ad_privacy_options">Ad privacy options</string>
     <string name="wellness_tools_data">Data</string>
     <string name="wellness_tools_export">Export data</string>
     <string name="wellness_tools_delete_all">Delete all data</string>

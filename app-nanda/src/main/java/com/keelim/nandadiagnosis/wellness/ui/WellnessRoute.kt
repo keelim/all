@@ -12,6 +12,8 @@ import java.time.Duration
 @Composable
 fun WellnessRoute(
     canLoadAd: Boolean,
+    privacyOptionsRequired: Boolean = false,
+    onOpenAdPrivacyOptions: () -> Unit = {},
     privacySettings: PrivacySettings = PrivacySettings(
         appLockEnabled = false,
         obscureRecentApps = true,
@@ -40,6 +42,8 @@ fun WellnessRoute(
         },
         onDeleteRoutine = viewModel::deleteRoutine,
         canLoadAd = canLoadAd,
+        privacyOptionsRequired = privacyOptionsRequired,
+        onOpenAdPrivacyOptions = onOpenAdPrivacyOptions,
         privacySettings = privacySettings,
         onUpdatePrivacySettings = onUpdatePrivacySettings,
         morningSignalViewModel = morningSignalViewModel,

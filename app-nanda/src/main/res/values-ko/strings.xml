@@ -212,6 +212,7 @@
     <string name="wellness_tools_app_lock">앱 잠금</string>
     <string name="wellness_tools_recent_blur">최근 앱 화면 가리기</string>
     <string name="wellness_tools_capture">화면 캡처 차단</string>
+    <string name="wellness_tools_ad_privacy_options">광고 개인정보 설정</string>
     <string name="wellness_tools_data">데이터</string>
     <string name="wellness_tools_export">데이터 내보내기</string>
     <string name="wellness_tools_delete_all">전체 데이터 삭제</string>

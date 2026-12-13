@@ -14,16 +14,13 @@ Dependency changes belong in gradle/libs.versions.toml and the appropriate conve
 
 ## Android PR validation
 
-Pull requests to `develop` check the release classpath of each changed Android
-app. A change to shared modules, Gradle configuration, or Dependency Guard
-setup checks all Android apps. Documentation and unrelated paths yield an
-empty matrix.
+Pull requests to `develop` run `:testDebugUnitTest` for Android modules with
+direct changes to source or build files. Documentation, dependency snapshots, and
+unrelated paths do not produce unit-test targets. The selector logs changed
+JVM and multiplatform modules that lack the Android debug test task.
 
-Gradle unit-test jobs run `:testDebugUnitTest` for Android modules with direct
-changes to source or build files. Documentation and Dependency Guard snapshots
-are excluded from test selection. The selector logs changed JVM and
-multiplatform modules that lack the Android debug test task. Unit tests and
-Dependency Guard publish independent results.
+Dependency Guard is not run in PR CI. Local Gradle tasks and existing
+dependency snapshots remain available. Play deployment workflows are unchanged.
 
 ## Android CLI Tooling & Workflows
 

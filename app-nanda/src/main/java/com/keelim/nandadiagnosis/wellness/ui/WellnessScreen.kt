@@ -1,14 +1,12 @@
 package com.keelim.nandadiagnosis.wellness.ui
 
-import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,9 +39,10 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -63,17 +62,24 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.trace
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.ui.NavDisplay
 import com.keelim.common.platform.privacy.PrivacySettings
+import com.keelim.core.navigation.AppRoute
+import com.keelim.core.navigation.NandaRoute
 import com.keelim.model.wellness.CareCondition
 import com.keelim.model.wellness.DailyCheckIn
 import com.keelim.model.wellness.Routine
 import com.keelim.nandadiagnosis.R
 import com.keelim.nandadiagnosis.wellness.WellnessUiState
+import com.keelim.nandadiagnosis.wellness.WellnessValidationError
 import com.keelim.nandadiagnosis.wellness.ads.RoutineAdBanner
 import com.keelim.nandadiagnosis.wellness.domain.MeasurementState
 import com.keelim.nandadiagnosis.wellness.domain.RoutineKind
 import com.keelim.nandadiagnosis.wellness.morning.MorningSignalUiState
 import com.keelim.nandadiagnosis.wellness.morning.MorningSignalViewModel
+import com.keelim.nandadiagnosis.wellness.summarizePreviousWeek
 import java.time.Duration
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -108,18 +114,29 @@ internal fun WellnessScreen(
     morningSignalPreviewState: MorningSignalUiState? = null,
     todayListState: LazyListState? = null,
 ) = trace("WellnessScreen") {
-    var selectedTabIndex by rememberSaveable { mutableIntStateOf(initialTab.ordinal) }
+    val initialToolsSubRoute = when (initialToolsPreviewDestination) {
+        ToolsPreviewDestination.MEASUREMENTS -> NandaRoute.Measurements
+        ToolsPreviewDestination.MORNING_SIGNAL -> NandaRoute.MorningSignal
+        null -> null
+    }
+    val navigationState = rememberNandaNavigationState(
+        startRoute = NandaRoute.Today,
+        initialTopLevelRoute = initialTab.route,
+        initialToolsSubRoute = initialToolsSubRoute,
+    )
+    val navigator = remember(navigationState) { NandaNavigator(navigationState) }
     var privacyMode by rememberSaveable { mutableStateOf(initialPrivacyMode) }
     var showCheckIn by rememberSaveable { mutableStateOf(false) }
     var planSuggestion by rememberSaveable { mutableStateOf<WeeklyReviewAction?>(null) }
-    val selectedTab = WellnessDestination.entries[selectedTabIndex]
 
-    BackHandler(enabled = selectedTabIndex != 0) {
-        selectedTabIndex = 0
+    LaunchedEffect(privacyMode) {
+        if (privacyMode) {
+            navigator.popSubRoute(NandaRoute.Insights, NandaRoute.WeeklyReview)
+        }
     }
 
     val openTodayCheckIn: () -> Unit = {
-        selectedTabIndex = WellnessDestination.TODAY.ordinal
+        navigator.navigate(NandaRoute.Today)
         showCheckIn = true
     }
     val updatePrivacyMode: (Boolean) -> Unit = { next ->
@@ -165,11 +182,11 @@ internal fun WellnessScreen(
     NavigationSuiteScaffold(
         navigationSuiteColors = navigationSuiteColors,
         navigationSuiteItems = {
-            WellnessDestination.entries.forEachIndexed { index, destination ->
-                val selected = selectedTabIndex == index
+            WellnessDestination.entries.forEach { destination ->
+                val selected = navigationState.topLevelRoute == destination.route
                 item(
                     selected = selected,
-                    onClick = { selectedTabIndex = index },
+                    onClick = { navigator.navigate(destination.route) },
                     icon = {
                         Icon(
                             painter = painterResource(destination.iconRes),
@@ -204,76 +221,141 @@ internal fun WellnessScreen(
                 )
             },
         ) { contentPadding ->
-        AnimatedContent(
-            targetState = selectedTab,
-            transitionSpec = {
-                val direction = if (targetState.ordinal > initialState.ordinal) 1 else -1
-                (
-                    slideInHorizontally(tween(220)) { width -> direction * width / 8 } +
-                        fadeIn(tween(180))
-                ) togetherWith (
-                    slideOutHorizontally(tween(180)) { width -> -direction * width / 10 } +
-                        fadeOut(tween(140))
-                )
-            },
-            label = "wellnessDestination",
-            modifier = Modifier.fillMaxSize().consumeWindowInsets(contentPadding),
-        ) { destination ->
-            when (destination) {
-                WellnessDestination.TODAY -> TodayScreen(
-                    uiState = uiState,
-                    privacyMode = privacyMode,
-                    onSaveCheckIn = onSaveCheckIn,
-                    onSaveCareCheckIn = onSaveCareCheckIn,
-                    onDeleteCheckIn = onDeleteCheckIn,
-                    onSetRoutineCompletion = onSetRoutineCompletion,
-                    showCheckIn = showCheckIn && selectedTab == WellnessDestination.TODAY,
-                    onShowCheckInChange = { showCheckIn = it },
-                    onOpenPlan = { selectedTabIndex = WellnessDestination.PLAN.ordinal },
-                    contentPadding = contentPadding,
-                    listState = todayListState,
-                )
-
-                WellnessDestination.PLAN -> PlanScreen(
-                    uiState = uiState,
-                    onAddRoutine = onAddRoutine,
-                    onSetRoutineCompletion = onSetRoutineCompletion,
-                    onDeleteRoutine = onDeleteRoutine,
-                    suggestion = planSuggestion,
-                    onDismissSuggestion = { planSuggestion = null },
-                    contentPadding = contentPadding,
-                )
-
-                WellnessDestination.INSIGHTS -> InsightsScreen(
-                    uiState = uiState,
-                    privacyMode = privacyMode,
-                    isActive = selectedTab == WellnessDestination.INSIGHTS,
-                    onOpenCheckIn = openTodayCheckIn,
-                    onChooseAction = { action ->
-                        planSuggestion = action
-                        selectedTabIndex = WellnessDestination.PLAN.ordinal
-                    },
-                    contentPadding = contentPadding,
-                )
-
-                WellnessDestination.TOOLS -> ToolsScreen(
-                    uiState = uiState,
-                    privacyMode = privacyMode,
-                    onPrivacyModeChange = updatePrivacyMode,
-                    privacyOptionsRequired = privacyOptionsRequired,
-                    onOpenAdPrivacyOptions = onOpenAdPrivacyOptions,
-                    privacySettings = privacySettings,
-                    onUpdatePrivacySettings = onUpdatePrivacySettings,
-                    onNavigateToTab = { selectedTabIndex = it.ordinal },
-                    onOpenCheckIn = openTodayCheckIn,
-                    onSaveMeasurement = onSaveMeasurement,
-                    morningSignalViewModel = morningSignalViewModel,
-                    initialPreviewDestination = initialToolsPreviewDestination,
-                    morningSignalPreviewState = morningSignalPreviewState,
-                    contentPadding = contentPadding,
-                )
+            val entries = entryProvider<AppRoute> {
+                entry<NandaRoute.Today> {
+                    TodayScreen(
+                        uiState = uiState,
+                        privacyMode = privacyMode,
+                        onSaveCheckIn = onSaveCheckIn,
+                        onSaveCareCheckIn = onSaveCareCheckIn,
+                        onDeleteCheckIn = onDeleteCheckIn,
+                        onSetRoutineCompletion = onSetRoutineCompletion,
+                        showCheckIn = showCheckIn && navigationState.currentRoute == NandaRoute.Today,
+                        onShowCheckInChange = { showCheckIn = it },
+                        onOpenPlan = { navigator.navigate(NandaRoute.Plan) },
+                        contentPadding = contentPadding,
+                        listState = todayListState,
+                    )
+                }
+                entry<NandaRoute.Plan> {
+                    PlanScreen(
+                        uiState = uiState,
+                        onAddRoutine = onAddRoutine,
+                        onSetRoutineCompletion = onSetRoutineCompletion,
+                        onDeleteRoutine = onDeleteRoutine,
+                        suggestion = planSuggestion,
+                        onDismissSuggestion = { planSuggestion = null },
+                        contentPadding = contentPadding,
+                    )
+                }
+                entry<NandaRoute.Insights> {
+                    InsightsScreen(
+                        uiState = uiState,
+                        privacyMode = privacyMode,
+                        onOpenWeeklyReview = { navigator.navigate(NandaRoute.WeeklyReview) },
+                        contentPadding = contentPadding,
+                    )
+                }
+                entry<NandaRoute.WeeklyReview> {
+                    val today = LocalDate.now()
+                    val review = if (privacyMode || uiState.isLoading) {
+                        null
+                    } else {
+                        remember(today, uiState.checkIns, uiState.careCheckIns, uiState.routines, uiState.completions) {
+                            summarizePreviousWeek(
+                                today = today,
+                                checkIns = uiState.checkIns,
+                                careCheckIns = uiState.careCheckIns,
+                                routines = uiState.routines,
+                                completions = uiState.completions,
+                            )
+                        }
+                    }
+                    if (!privacyMode && review != null) {
+                        WeeklyReviewDetails(
+                            review = review,
+                            onBack = { navigator.goBack() },
+                            onOpenCheckIn = {
+                                navigator.popSubRoute(NandaRoute.Insights, NandaRoute.WeeklyReview)
+                                openTodayCheckIn()
+                            },
+                            onChooseAction = { action ->
+                                navigator.popSubRoute(NandaRoute.Insights, NandaRoute.WeeklyReview)
+                                planSuggestion = action
+                                navigator.navigate(NandaRoute.Plan)
+                            },
+                            contentPadding = contentPadding,
+                        )
+                    }
+                }
+                entry<NandaRoute.Tools> {
+                    ToolsScreen(
+                        uiState = uiState,
+                        privacyMode = privacyMode,
+                        onPrivacyModeChange = updatePrivacyMode,
+                        privacyOptionsRequired = privacyOptionsRequired,
+                        onOpenAdPrivacyOptions = onOpenAdPrivacyOptions,
+                        privacySettings = privacySettings,
+                        onUpdatePrivacySettings = onUpdatePrivacySettings,
+                        onNavigateToTab = { navigator.navigate(it.route) },
+                        onOpenCheckIn = openTodayCheckIn,
+                        onSaveMeasurement = onSaveMeasurement,
+                        onOpenMeasurements = { navigator.navigate(NandaRoute.Measurements) },
+                        onOpenMorningSignal = { navigator.navigate(NandaRoute.MorningSignal) },
+                        contentPadding = contentPadding,
+                    )
+                }
+                entry<NandaRoute.Measurements> {
+                    MeasurementToolScreen(
+                        measurements = uiState.measurements,
+                        privacyMode = privacyMode,
+                        hasValidationError = WellnessValidationError.MEASUREMENT in uiState.validationErrors,
+                        onBack = { navigator.goBack() },
+                        onSaveMeasurement = onSaveMeasurement,
+                        contentPadding = contentPadding,
+                    )
+                }
+                entry<NandaRoute.MorningSignal> {
+                    if (morningSignalPreviewState != null) {
+                        MorningSignalScreen(
+                            uiState = morningSignalPreviewState,
+                            onBack = { navigator.goBack() },
+                            onEnabledChange = {},
+                            onTimeChange = { _, _ -> },
+                            contentPadding = contentPadding,
+                        )
+                    } else {
+                        MorningSignalRoute(
+                            onBack = { navigator.goBack() },
+                            viewModel = morningSignalViewModel ?: hiltViewModel(),
+                            contentPadding = contentPadding,
+                        )
+                    }
+                }
             }
-        }
+            NavDisplay(
+                entries = navigationState.toDecoratedEntries(entries),
+                onBack = { navigator.goBack() },
+                modifier = Modifier.fillMaxSize().consumeWindowInsets(contentPadding),
+                transitionSpec = {
+                    ContentTransform(
+                        slideInHorizontally(tween(220)) { width -> width / 8 } + fadeIn(tween(180)),
+                        slideOutHorizontally(tween(180)) { width -> -width / 10 } + fadeOut(tween(140)),
+                    )
+                },
+                popTransitionSpec = {
+                    ContentTransform(
+                        slideInHorizontally(tween(220)) { width -> -width / 8 } + fadeIn(tween(180)),
+                        slideOutHorizontally(tween(180)) { width -> width / 10 } + fadeOut(tween(140)),
+                    )
+                },
+                predictivePopTransitionSpec = {
+                    ContentTransform(
+                        slideInHorizontally(tween(220)) { width -> -width / 8 } + fadeIn(tween(180)),
+                        slideOutHorizontally(tween(180)) { width -> width / 10 } + fadeOut(tween(140)),
+                    )
+                },
+            )
         }
     }
 }

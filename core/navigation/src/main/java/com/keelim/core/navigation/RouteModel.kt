@@ -154,3 +154,26 @@ sealed interface FeatureRoute : AppRoute {
     @Serializable
     data object DeviceInfo : SettingsDestination
 }
+
+sealed interface NandaRoute : AppRoute {
+    @Serializable
+    data object Today : NandaRoute
+
+    @Serializable
+    data object Plan : NandaRoute
+
+    @Serializable
+    data object Insights : NandaRoute
+
+    @Serializable
+    data object WeeklyReview : NandaRoute
+
+    @Serializable
+    data object Tools : NandaRoute
+
+    @Serializable
+    data object Measurements : NandaRoute
+
+    @Serializable
+    data object MorningSignal : NandaRoute
+}

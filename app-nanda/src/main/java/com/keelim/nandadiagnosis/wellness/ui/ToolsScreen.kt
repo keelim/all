@@ -1,6 +1,5 @@
 package com.keelim.nandadiagnosis.wellness.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -57,14 +56,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.trace
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.keelim.common.platform.privacy.PrivacySettings
 import com.keelim.model.wellness.Measurement
 import com.keelim.nandadiagnosis.R
 import com.keelim.nandadiagnosis.wellness.WellnessUiState
 import com.keelim.nandadiagnosis.wellness.domain.MeasurementState
-import com.keelim.nandadiagnosis.wellness.morning.MorningSignalUiState
-import com.keelim.nandadiagnosis.wellness.morning.MorningSignalViewModel
 import java.time.Duration
 import java.time.LocalDate
 
@@ -85,56 +81,10 @@ internal fun ToolsScreen(
     ),
     onUpdatePrivacySettings: (PrivacySettings) -> Unit = {},
     onNavigateToTab: (WellnessDestination) -> Unit = {},
-    morningSignalViewModel: MorningSignalViewModel? = null,
-    initialPreviewDestination: ToolsPreviewDestination? = null,
-    morningSignalPreviewState: MorningSignalUiState? = null,
+    onOpenMeasurements: () -> Unit = {},
+    onOpenMorningSignal: () -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(),
 ) = trace("ToolsScreen") {
-    var showMeasurements by rememberSaveable {
-        mutableStateOf(initialPreviewDestination == ToolsPreviewDestination.MEASUREMENTS)
-    }
-    var showMorningSignal by rememberSaveable {
-        mutableStateOf(initialPreviewDestination == ToolsPreviewDestination.MORNING_SIGNAL)
-    }
-
-    BackHandler(enabled = showMeasurements || showMorningSignal) {
-        when {
-            showMeasurements -> showMeasurements = false
-            showMorningSignal -> showMorningSignal = false
-        }
-    }
-
-    if (showMeasurements) {
-        MeasurementToolScreen(
-            measurements = uiState.measurements,
-            privacyMode = privacyMode,
-            hasValidationError = com.keelim.nandadiagnosis.wellness.WellnessValidationError.MEASUREMENT in
-                uiState.validationErrors,
-            onBack = { showMeasurements = false },
-            onSaveMeasurement = onSaveMeasurement,
-            contentPadding = contentPadding,
-        )
-        return@trace
-    }
-    if (showMorningSignal) {
-        if (morningSignalPreviewState != null) {
-            MorningSignalScreen(
-                uiState = morningSignalPreviewState,
-                onBack = { showMorningSignal = false },
-                onEnabledChange = {},
-                onTimeChange = { _, _ -> },
-                contentPadding = contentPadding,
-            )
-        } else {
-            MorningSignalRoute(
-                onBack = { showMorningSignal = false },
-                viewModel = morningSignalViewModel ?: hiltViewModel(),
-                contentPadding = contentPadding,
-            )
-        }
-        return@trace
-    }
-
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = contentPadding.plus(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 24.dp),
@@ -152,7 +102,7 @@ internal fun ToolsScreen(
                 ToolButton(
                     title = stringResource(R.string.wellness_tools_measurement),
                     icon = Icons.Outlined.Person,
-                    onClick = { showMeasurements = true },
+                    onClick = onOpenMeasurements,
                 )
                 ToolDivider()
                 ToolButton(
@@ -179,7 +129,7 @@ internal fun ToolsScreen(
                     title = stringResource(R.string.morning_signal_title),
                     icon = Icons.Outlined.Notifications,
                     tint = MaterialTheme.colorScheme.secondary,
-                    onClick = { showMorningSignal = true },
+                    onClick = onOpenMorningSignal,
                 )
             }
         }
@@ -323,7 +273,7 @@ private fun ToolNote(title: String, text: String) {
 }
 
 @Composable
-private fun MeasurementToolScreen(
+internal fun MeasurementToolScreen(
     measurements: List<Measurement>,
     privacyMode: Boolean,
     hasValidationError: Boolean,

@@ -1,26 +1,35 @@
 package com.keelim.nandadiagnosis.wellness.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -29,29 +38,33 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.semantics.toggleableState
-import androidx.compose.ui.state.ToggleableState
-import androidx.compose.ui.res.stringResource
-import androidx.activity.compose.BackHandler
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.trace
 import com.keelim.common.platform.privacy.PrivacySettings
-import com.keelim.model.wellness.Routine
 import com.keelim.model.wellness.CareCondition
+import com.keelim.model.wellness.DailyCheckIn
+import com.keelim.model.wellness.Routine
 import com.keelim.nandadiagnosis.R
 import com.keelim.nandadiagnosis.wellness.WellnessUiState
 import com.keelim.nandadiagnosis.wellness.ads.RoutineAdBanner
-import com.keelim.nandadiagnosis.wellness.morning.MorningSignalViewModel
-import com.keelim.nandadiagnosis.wellness.morning.MorningSignalUiState
-import com.keelim.model.wellness.DailyCheckIn
 import com.keelim.nandadiagnosis.wellness.domain.MeasurementState
 import com.keelim.nandadiagnosis.wellness.domain.RoutineKind
+import com.keelim.nandadiagnosis.wellness.morning.MorningSignalUiState
+import com.keelim.nandadiagnosis.wellness.morning.MorningSignalViewModel
 import java.time.Duration
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -82,7 +95,7 @@ internal fun WellnessScreen(
     initialToolsPreviewDestination: ToolsPreviewDestination? = null,
     morningSignalPreviewState: MorningSignalUiState? = null,
     todayListState: LazyListState? = null,
-) {
+) = trace("WellnessScreen") {
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(initialTab.ordinal) }
     var privacyMode by rememberSaveable { mutableStateOf(initialPrivacyMode) }
     var showCheckIn by rememberSaveable { mutableStateOf(false) }
@@ -129,10 +142,15 @@ internal fun WellnessScreen(
                             onClick = { selectedTabIndex = index },
                             icon = {
                                 Icon(
-                                    imageVector = destination.icon,
-                                    contentDescription = stringResource(destination.labelRes),
+                                    painter = painterResource(destination.iconRes),
+                                    contentDescription = null,
                                 )
                             },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
                             label = {
                                 Text(
                                     text = stringResource(destination.labelRes),
@@ -163,7 +181,7 @@ internal fun WellnessScreen(
                 )
             },
             label = "wellnessDestination",
-            modifier = Modifier.fillMaxSize().padding(contentPadding),
+            modifier = Modifier.fillMaxSize().padding(contentPadding).consumeWindowInsets(contentPadding),
         ) { destination ->
             when (destination) {
                 WellnessDestination.TODAY -> TodayScreen(
@@ -175,6 +193,7 @@ internal fun WellnessScreen(
                     onSetRoutineCompletion = onSetRoutineCompletion,
                     showCheckIn = showCheckIn && selectedTab == WellnessDestination.TODAY,
                     onShowCheckInChange = { showCheckIn = it },
+                    onOpenPlan = { selectedTabIndex = WellnessDestination.PLAN.ordinal },
                     listState = todayListState,
                 )
 
@@ -226,41 +245,67 @@ private fun WellnessTopBar(
         if (privacyMode) R.string.wellness_privacy_on else R.string.wellness_privacy_off,
     )
     val privacyTint by animateColorAsState(
-        targetValue = if (privacyMode) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        },
+        targetValue = if (privacyMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         animationSpec = tween(220),
         label = "privacyTint",
     )
     TopAppBar(
         title = {
-            Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-        },
-        actions = {
-            Text(
-                text = privacyState,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            IconButton(
-                onClick = onPrivacyModeChange,
-                modifier = Modifier.semantics {
-                    role = Role.Switch
-                    stateDescription = privacyState
-                    toggleableState = ToggleableState(privacyMode)
-                },
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Lock,
-                    contentDescription = stringResource(R.string.wellness_privacy_mode),
-                    tint = privacyTint,
+                    painter = painterResource(R.drawable.ic_waves),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
                 )
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        },
+        actions = {
+            val compact = LocalConfiguration.current.screenWidthDp / LocalDensity.current.fontScale < 320
+            Row(
+                modifier = Modifier
+                    .padding(end = 12.dp)
+                    .heightIn(min = 48.dp)
+                    .toggleable(
+                        value = privacyMode,
+                        role = Role.Switch,
+                        onValueChange = { onPrivacyModeChange() },
+                    )
+                    .semantics { stateDescription = privacyState },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    modifier = Modifier
+                        .background(privacyTint.copy(alpha = 0.12f), CircleShape)
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        painter = if (privacyMode) rememberVectorPainter(Icons.Outlined.Lock)
+                        else painterResource(R.drawable.ic_unlocked),
+                        contentDescription = stringResource(R.string.wellness_privacy_mode),
+                        modifier = Modifier.size(20.dp),
+                        tint = privacyTint,
+                    )
+                    if (!compact) {
+                        Text(
+                            text = privacyState,
+                            modifier = Modifier.clearAndSetSemantics {},
+                            style = MaterialTheme.typography.labelMedium,
+                            color = privacyTint,
+                        )
+                    }
+                }
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
@@ -270,10 +315,10 @@ private fun WellnessTopBar(
 }
 
 internal object WellnessUiFormat {
-    private val dateFormatter by lazy {
-        DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
-            .withLocale(Locale.getDefault())
-    }
+    fun date(date: LocalDate): String = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+        .withLocale(Locale.getDefault())
+        .format(date)
 
-    fun date(date: LocalDate): String = dateFormatter.format(date)
+    fun weekday(date: LocalDate): String =
+        date.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, Locale.getDefault())
 }

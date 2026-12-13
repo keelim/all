@@ -5,6 +5,11 @@ plugins {
     alias(libs.plugins.keelim.android.hilt)
 }
 
+// The Lab can use Firebase when a MySenior project configuration is supplied.
+if (file("google-services.json").isFile) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     defaultConfig {
         applicationId = "com.keelim.mysenior"

@@ -1,11 +1,13 @@
 package com.keelim.core.data.di
 
 import android.content.Context
-import com.google.ai.client.generativeai.GenerativeModel
 import com.google.android.gms.tasks.Task
 import com.google.android.gms.time.TrustedTime
 import com.google.android.gms.time.TrustedTimeClient
-import com.keelim.core.data.BuildConfig
+import com.google.firebase.Firebase
+import com.google.firebase.ai.GenerativeModel
+import com.google.firebase.ai.ai
+import com.google.firebase.ai.type.GenerativeBackend
 import com.keelim.core.data.json.DefaultJsonParser
 import com.keelim.core.data.source.local.ArduconDataSourceImpl
 import com.keelim.core.data.source.local.TokenManager
@@ -39,10 +41,8 @@ object DataModule {
 
     @Provides
     @Singleton
-    fun provideGenerativeModel(): GenerativeModel = GenerativeModel(
-        modelName = "gemini-pro",
-        apiKey = BuildConfig.GENERATIVE,
-    )
+    fun provideGenerativeModel(): GenerativeModel = Firebase.ai(backend = GenerativeBackend.googleAI())
+        .generativeModel(modelName = "gemini-3.5-flash-lite")
 
     @Provides
     @Singleton

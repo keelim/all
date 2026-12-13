@@ -86,6 +86,7 @@ internal fun ToolsScreen(
     morningSignalViewModel: MorningSignalViewModel? = null,
     initialPreviewDestination: ToolsPreviewDestination? = null,
     morningSignalPreviewState: MorningSignalUiState? = null,
+    contentPadding: PaddingValues = PaddingValues(),
 ) = trace("ToolsScreen") {
     var showMeasurements by rememberSaveable {
         mutableStateOf(initialPreviewDestination == ToolsPreviewDestination.MEASUREMENTS)
@@ -109,6 +110,7 @@ internal fun ToolsScreen(
                 uiState.validationErrors,
             onBack = { showMeasurements = false },
             onSaveMeasurement = onSaveMeasurement,
+            contentPadding = contentPadding,
         )
         return@trace
     }
@@ -119,11 +121,13 @@ internal fun ToolsScreen(
                 onBack = { showMorningSignal = false },
                 onEnabledChange = {},
                 onTimeChange = { _, _ -> },
+                contentPadding = contentPadding,
             )
         } else {
             MorningSignalRoute(
                 onBack = { showMorningSignal = false },
                 viewModel = morningSignalViewModel ?: hiltViewModel(),
+                contentPadding = contentPadding,
             )
         }
         return@trace
@@ -131,7 +135,7 @@ internal fun ToolsScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
+        contentPadding = contentPadding.plus(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         item(key = "toolsHeader") {
@@ -315,13 +319,14 @@ private fun MeasurementToolScreen(
     hasValidationError: Boolean,
     onBack: () -> Unit,
     onSaveMeasurement: (String, String, MeasurementState) -> Boolean,
+    contentPadding: PaddingValues = PaddingValues(),
 ) {
     var showAddSheet by rememberSaveable { mutableStateOf(false) }
     var showRuler by rememberSaveable { mutableStateOf(false) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
+        contentPadding = contentPadding.plus(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         item(key = "measurementHeader") {

@@ -12,11 +12,14 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
@@ -45,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -52,6 +56,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.trace
 import com.keelim.common.platform.privacy.PrivacySettings
@@ -181,7 +186,7 @@ internal fun WellnessScreen(
                 )
             },
             label = "wellnessDestination",
-            modifier = Modifier.fillMaxSize().padding(contentPadding).consumeWindowInsets(contentPadding),
+            modifier = Modifier.fillMaxSize().consumeWindowInsets(contentPadding),
         ) { destination ->
             when (destination) {
                 WellnessDestination.TODAY -> TodayScreen(
@@ -194,6 +199,7 @@ internal fun WellnessScreen(
                     showCheckIn = showCheckIn && selectedTab == WellnessDestination.TODAY,
                     onShowCheckInChange = { showCheckIn = it },
                     onOpenPlan = { selectedTabIndex = WellnessDestination.PLAN.ordinal },
+                    contentPadding = contentPadding,
                     listState = todayListState,
                 )
 
@@ -204,6 +210,7 @@ internal fun WellnessScreen(
                     onDeleteRoutine = onDeleteRoutine,
                     suggestion = planSuggestion,
                     onDismissSuggestion = { planSuggestion = null },
+                    contentPadding = contentPadding,
                 )
 
                 WellnessDestination.INSIGHTS -> InsightsScreen(
@@ -215,6 +222,7 @@ internal fun WellnessScreen(
                         planSuggestion = action
                         selectedTabIndex = WellnessDestination.PLAN.ordinal
                     },
+                    contentPadding = contentPadding,
                 )
 
                 WellnessDestination.TOOLS -> ToolsScreen(
@@ -229,6 +237,7 @@ internal fun WellnessScreen(
                     morningSignalViewModel = morningSignalViewModel,
                     initialPreviewDestination = initialToolsPreviewDestination,
                     morningSignalPreviewState = morningSignalPreviewState,
+                    contentPadding = contentPadding,
                 )
             }
         }
@@ -311,6 +320,22 @@ private fun WellnessTopBar(
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.background,
         ),
+    )
+}
+
+@Composable
+internal fun PaddingValues.plus(
+    start: Dp = 0.dp,
+    top: Dp = 0.dp,
+    end: Dp = 0.dp,
+    bottom: Dp = 0.dp,
+): PaddingValues {
+    val layoutDirection = LocalLayoutDirection.current
+    return PaddingValues(
+        start = calculateStartPadding(layoutDirection) + start,
+        top = calculateTopPadding() + top,
+        end = calculateEndPadding(layoutDirection) + end,
+        bottom = calculateBottomPadding() + bottom,
     )
 }
 

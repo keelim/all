@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,10 +20,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,11 +40,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.trace
 import com.keelim.common.extensions.toUiNumber
 import com.keelim.model.wellness.DailyCheckIn
 import com.keelim.nandadiagnosis.R
@@ -57,7 +67,7 @@ internal fun InsightsScreen(
     isActive: Boolean,
     onOpenCheckIn: () -> Unit,
     onChooseAction: (WeeklyReviewAction) -> Unit,
-) {
+) = trace("InsightsScreen") {
     var periodDays by rememberSaveable { mutableIntStateOf(7) }
     var metric by rememberSaveable { mutableStateOf(ConditionMetric.SLEEP) }
     var showTrendValues by rememberSaveable(privacyMode) { mutableStateOf(false) }
@@ -91,7 +101,7 @@ internal fun InsightsScreen(
                 onChooseAction(action)
             },
         )
-        return
+        return@trace
     }
     val checkInsByDate = remember(uiState.checkIns) { uiState.checkIns.associateBy { it.localDate } }
     val trendDates = remember(today, periodDays) {
@@ -104,8 +114,8 @@ internal fun InsightsScreen(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         state = insightsListState,
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(22.dp),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item(key = "insightsHeader") {
             Text(
@@ -136,43 +146,54 @@ internal fun InsightsScreen(
                     )
                     return@InsightSectionCard
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().selectableGroup(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
                     listOf(7, 28).forEach { days ->
-                        FilterChip(
+                        ChoiceSegment(
+                            label = stringResource(
+                                if (days == 7) R.string.wellness_period_seven else R.string.wellness_period_twenty_eight,
+                            ),
                             selected = periodDays == days,
                             onClick = { periodDays = days },
-                            label = {
-                                Text(
-                                    text = stringResource(
-                                        if (days == 7) R.string.wellness_period_seven
-                                        else R.string.wellness_period_twenty_eight,
-                                    ),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                            },
+                            modifier = Modifier.weight(1f),
                         )
                     }
                 }
                 Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     ConditionMetric.entries.forEach { option ->
                         FilterChip(
                             selected = metric == option,
+                            shape = CircleShape,
                             onClick = { metric = option },
+                            modifier = Modifier.semantics {
+                                role = Role.RadioButton
+                                selected = metric == option
+                            },
+                            border = BorderStroke(
+                                1.dp,
+                                if (metric == option) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.outlineVariant,
+                            ),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            ),
                             label = {
                                 Text(
                                     text = metricLabel(option),
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
+                                    color = if (metric == option) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             },
                         )
                     }
                 }
-                val values = trendRecords.map { it?.valueFor(metric) }
+                val values = remember(trendRecords, metric) { trendRecords.map { it?.valueFor(metric) } }
                 val recordCount = values.count { it != null }
                 if (recordCount < 2) {
                     Text(
@@ -208,7 +229,7 @@ internal fun InsightsScreen(
                     )
                 }
                 if (recordCount > 0) {
-                    TextButton(onClick = { showTrendValues = !showTrendValues }) {
+                    TextButton(modifier = Modifier.fillMaxWidth(), onClick = { showTrendValues = !showTrendValues }) {
                         Text(
                             text = stringResource(
                                 if (showTrendValues) R.string.wellness_hide_trend_values
@@ -287,29 +308,52 @@ private fun ConditionChart(values: List<Int?>) {
             animationSpec = tween(480, easing = FastOutSlowInEasing),
         )
     }
-    Canvas(modifier = Modifier.fillMaxWidth().height(180.dp)) {
-        val inset = 4.dp.toPx()
-        repeat(5) { index ->
-            val y = inset + (size.height - 2 * inset) * index / 4f
-            drawLine(gridColor, Offset(inset, y), Offset(size.width - inset, y))
-        }
-        val path = Path()
-        val points = mutableListOf<Offset>()
-        var previousDayHasValue = false
-        values.forEachIndexed { index, value ->
-            if (value == null) {
-                previousDayHasValue = false
-            } else {
-                val x = inset + (size.width - 2 * inset) * index / values.lastIndex
-                val y = inset + (size.height - 2 * inset) * (5 - value) / 4f
-                if (previousDayHasValue) path.lineTo(x, y) else path.moveTo(x, y)
-                points.add(Offset(x, y))
-                previousDayHasValue = true
+    val surface = MaterialTheme.colorScheme.surface
+    Row(
+        modifier = Modifier.fillMaxWidth().height(164.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxHeight(),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            for (score in 5 downTo 1) {
+                Text(
+                    text = score.toUiNumber(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
-        withTransform({ scale(scaleX = reveal.value, scaleY = 1f, pivot = Offset.Zero) }) {
-            drawPath(path, lineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
-            points.forEach { point -> drawCircle(lineColor, radius = 3.dp.toPx(), center = point) }
+        val insetY = with(LocalDensity.current) { MaterialTheme.typography.labelMedium.lineHeight.toDp() / 2 }
+        Canvas(Modifier.weight(1f).fillMaxHeight().padding(vertical = insetY)) {
+            val inset = 5.dp.toPx()
+            repeat(5) { index ->
+                val y = size.height * index / 4f
+                drawLine(gridColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
+            }
+            clipRect(top = -inset, bottom = size.height + inset, right = size.width * reveal.value) {
+                // A missing day breaks the line.
+                fun point(index: Int): Offset? = values[index]?.let { value ->
+                    Offset(
+                        x = inset + (size.width - 2 * inset) * index / values.lastIndex,
+                        y = size.height * (5 - value) / 4f,
+                    )
+                }
+                for (index in 1 until values.size) {
+                    val start = point(index - 1)
+                    val end = point(index)
+                    if (start != null && end != null) {
+                        drawLine(lineColor, start, end, strokeWidth = if (values.size > 14) 2.dp.toPx() else 3.dp.toPx())
+                    }
+                }
+                values.indices.forEach { index ->
+                    val center = point(index) ?: return@forEach
+                    val radius = if (values.size > 14) 3.dp.toPx() else 5.dp.toPx()
+                    drawCircle(lineColor, radius = radius, center = center)
+                    drawCircle(surface, radius = radius * 0.5f, center = center)
+                }
+            }
         }
     }
 }

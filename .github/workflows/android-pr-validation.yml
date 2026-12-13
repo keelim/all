@@ -9,8 +9,6 @@ jobs:
     name: Select Android validation targets
     runs-on: ubuntu-latest
     outputs:
-      matrix: ${{ steps.select.outputs.matrix }}
-      has_apps: ${{ steps.select.outputs.has_apps }}
       test_matrix: ${{ steps.select.outputs.test_matrix }}
       has_test_modules: ${{ steps.select.outputs.has_test_modules }}
     steps:
@@ -23,26 +21,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: python3 .github/scripts/dependency-guard-matrix.py "$BASE_SHA" "$HEAD_SHA" >> "$GITHUB_OUTPUT"
-
-  dependency-guard:
-    needs: changed-apps
-    if: needs.changed-apps.outputs.has_apps == 'true'
-    name: Dependency Guard (${{ matrix.app }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.changed-apps.outputs.matrix) }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup-android-validation
-      - name: Verify release dependency baseline
-        env:
-          APP_MODULE: ${{ matrix.app }}
-        run: ./gradlew --no-daemon -Pandroid.builder.sdkDownload=false ":${APP_MODULE}:dependencyGuard"
+        run: python3 .github/scripts/android-unit-test-matrix.py "$BASE_SHA" "$HEAD_SHA" >> "$GITHUB_OUTPUT"
 
   unit-tests:
     needs: changed-apps

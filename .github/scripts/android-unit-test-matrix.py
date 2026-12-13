@@ -1,4 +1,4 @@
-"""Select Dependency Guard apps and Android unit-test modules for a pull request."""
+"""Select Android unit-test modules for a pull request."""
 
 import argparse
 import json
@@ -9,27 +9,6 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-SHARED_DIRECTORIES = (
-    "all-rust-lib/",
-    "build-logic/",
-    "core/",
-    "feature/",
-    "gradle/",
-    "shared/",
-    "widget/",
-    ".github/actions/setup-android-validation/",
-    ".github/actions/setup-java/",
-)
-SHARED_FILES = {
-    "build.gradle.kts",
-    "gradle.properties",
-    "gradlew",
-    "gradlew.bat",
-    "settings.gradle.kts",
-    ".github/scripts/dependency-guard-matrix.py",
-    ".github/scripts/prepare-offline-build.py",
-    ".github/workflows/dependency-guard.yml",
-}
 UNIT_TEST_PLUGINS = {
     f"alias(libs.plugins.keelim.android.{convention})"
     for convention in ("application", "library", "feature.settings")
@@ -40,19 +19,6 @@ UNIT_TEST_PLUGINS = {
     'id("com.android.application")',
     'id("com.android.library")',
 }
-
-
-def select_apps(apps: set[str], paths: list[str]) -> list[str]:
-    affected = set()
-    for path in paths:
-        if path.endswith(".md"):
-            continue
-        if path in SHARED_FILES or path.startswith(SHARED_DIRECTORIES):
-            return sorted(apps)
-        module = path.partition("/")[0]
-        if module in apps:
-            affected.add(module)
-    return sorted(affected)
 
 
 def select_test_modules(root: Path, paths: list[str]) -> list[str]:
@@ -86,16 +52,12 @@ def main() -> None:
     parser.add_argument("head")
     args = parser.parse_args()
 
-    apps = {script.parent.name for script in ROOT.glob("app-*/build.gradle.kts")}
     paths = subprocess.check_output(
         ["git", "diff", "--name-only", "--no-renames", "-z", f"{args.base}...{args.head}", "--"],
         cwd=ROOT,
     )
     changed = os.fsdecode(paths).split("\0")
-    selected = select_apps(apps, changed)
     test_modules = select_test_modules(ROOT, changed)
-    print(f"matrix={json.dumps({'app': selected}, separators=(',', ':'))}")
-    print(f"has_apps={str(bool(selected)).lower()}")
     print(f"test_matrix={json.dumps({'module': test_modules}, separators=(',', ':'))}")
     print(f"has_test_modules={str(bool(test_modules)).lower()}")
 

@@ -30,13 +30,16 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationDrawerItemDefaults
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -46,6 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -76,6 +80,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun WellnessScreen(
     uiState: WellnessUiState,
@@ -127,54 +132,78 @@ internal fun WellnessScreen(
         )
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            WellnessTopBar(
-                privacyMode = privacyMode,
-                onPrivacyModeChange = { updatePrivacyMode(!privacyMode) },
-            )
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+    val navigationSuiteColors = NavigationSuiteDefaults.colors(
+        navigationBarContainerColor = MaterialTheme.colorScheme.surface,
+        navigationRailContainerColor = MaterialTheme.colorScheme.surface,
+        navigationDrawerContainerColor = MaterialTheme.colorScheme.surface,
+    )
+    val itemColors = NavigationSuiteDefaults.itemColors(
+        navigationBarItemColors = NavigationBarItemDefaults.colors(
+            selectedIconColor = MaterialTheme.colorScheme.primary,
+            selectedTextColor = MaterialTheme.colorScheme.primary,
+            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
+        navigationRailItemColors = NavigationRailItemDefaults.colors(
+            selectedIconColor = MaterialTheme.colorScheme.primary,
+            selectedTextColor = MaterialTheme.colorScheme.primary,
+            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
+        navigationDrawerItemColors = NavigationDrawerItemDefaults.colors(
+            selectedIconColor = MaterialTheme.colorScheme.primary,
+            selectedTextColor = MaterialTheme.colorScheme.primary,
+            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
+    )
+
+    NavigationSuiteScaffold(
+        navigationSuiteColors = navigationSuiteColors,
+        navigationSuiteItems = {
+            WellnessDestination.entries.forEachIndexed { index, destination ->
+                val selected = selectedTabIndex == index
+                item(
+                    selected = selected,
+                    onClick = { selectedTabIndex = index },
+                    icon = {
+                        Icon(
+                            painter = painterResource(destination.iconRes),
+                            contentDescription = null,
+                        )
+                    },
+                    label = {
+                        Text(
+                            text = stringResource(destination.labelRes),
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    },
+                    colors = itemColors,
+                )
+            }
         },
-        bottomBar = {
-            Column {
+    ) {
+        Scaffold(
+            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+            containerColor = MaterialTheme.colorScheme.background,
+            topBar = {
+                WellnessTopBar(
+                    privacyMode = privacyMode,
+                    onPrivacyModeChange = { updatePrivacyMode(!privacyMode) },
+                    scrollBehavior = scrollBehavior,
+                )
+            },
+            bottomBar = {
                 RoutineAdBanner(
                     canLoadAd = canLoadAd,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                    WellnessDestination.entries.forEachIndexed { index, destination ->
-                        val selected = selectedTabIndex == index
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = { selectedTabIndex = index },
-                            icon = {
-                                Icon(
-                                    painter = painterResource(destination.iconRes),
-                                    contentDescription = null,
-                                )
-                            },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.primary,
-                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            ),
-                            label = {
-                                Text(
-                                    text = stringResource(destination.labelRes),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = if (selected) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                )
-                            },
-                        )
-                    }
-                }
-            }
-        },
-    ) { contentPadding ->
+            },
+        ) { contentPadding ->
         AnimatedContent(
             targetState = selectedTab,
             transitionSpec = {
@@ -245,6 +274,7 @@ internal fun WellnessScreen(
                 )
             }
         }
+        }
     }
 }
 
@@ -253,6 +283,7 @@ internal fun WellnessScreen(
 private fun WellnessTopBar(
     privacyMode: Boolean,
     onPrivacyModeChange: () -> Unit,
+    scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
     val privacyState = stringResource(
         if (privacyMode) R.string.wellness_privacy_on else R.string.wellness_privacy_off,
@@ -321,8 +352,10 @@ private fun WellnessTopBar(
                 }
             }
         },
+        scrollBehavior = scrollBehavior,
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.background,
+            scrolledContainerColor = MaterialTheme.colorScheme.surface,
         ),
     )
 }

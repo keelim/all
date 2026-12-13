@@ -20,7 +20,7 @@ app-nanda/src/main/java/com/keelim/nandadiagnosis/
 
 ## WHERE TO LOOK
 - `ui/screen/main/MainActivity.kt`: App entry point that loads privacy settings before showing records and connects `KeelimAppShell` to `:core:authentication`.
-- `wellness/ui/WellnessScreen.kt`: Main 4-tab scaffold (`TODAY`, `PLAN`, `INSIGHTS`, `TOOLS`), top-bar privacy mode toggle, and tab-level `BackHandler`.
+- `wellness/ui/WellnessScreen.kt`: Main 4-tab adaptive `NavigationSuiteScaffold` (`TODAY`, `PLAN`, `INSIGHTS`, `TOOLS`), collapsible top-bar privacy mode toggle, and tab-level `BackHandler`.
 - `wellness/ui/ToolsScreen.kt`: Health tools hub, sub-screen navigation (`MeasurementToolScreen`, `MorningSignalRoute`) with `BackHandler`, `PrivacySettings` switches (`appLockEnabled`, `obscureRecentApps`, `blockScreenshots`), and conditional UMP ad privacy options entry when required by consent state.
 - `wellness/morning/MorningSignalViewModel.kt`: Daily reminder state and notification scheduling logic.
 

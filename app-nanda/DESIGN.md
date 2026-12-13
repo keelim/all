@@ -134,7 +134,7 @@ Use short, supportive, localized language. The Korean care-weather choices are `
 - **Top app bar** displays the app name and a lock toggle with the current privacy state. On compact screens the state remains available to screen readers.
 - **Daily check-in card** shows a start button when empty and an edit button when saved. The saved card keeps its sleep, stress, and energy labels visible while privacy mode masks their values.
 - **Care weather** uses three labeled weather icons for single selection. Selecting a condition saves it. The optional sweat, friction, and dryness chips become available after a condition is selected.
-- **Bottom navigation** uses an icon and a text label for each tab. The active icon and label use primary aqua. Reserve space for the adaptive banner only when ads can load.
+- **Bottom navigation** uses an icon and a text label for each tab via `NavigationSuiteScaffold` (bottom bar on compact, rail on medium, drawer on expanded) paired with a collapsible `TopAppBar`. The active icon and label use primary aqua. Reserve space for the adaptive banner only when ads can load.
 
 ## Design references
 

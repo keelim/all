@@ -45,6 +45,7 @@ dependencies {
     implementation(projects.widget)
 
     implementation(libs.androidx.activity.compose)
+    implementation(libs.material.android)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.lifecycle.process)

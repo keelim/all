@@ -11,3 +11,18 @@ UI events flow from a Screen through its Route/host callbacks and ViewModel. Vie
 `shared` uses common and platform source sets for models, Room, and platform abstractions. Desktop window code is used only in desktop Compose contexts. `widget` and `benchmarks` provide Glance integration and isolated performance fixtures. They do not own product rules.
 
 Firebase services, Google Maps, ads, and HTTP providers sit behind their app/device/network boundaries. The Rust cdylib provides an experimental native surface and the Xcode host supplies an Apple shell. Their presence is not proof of end-to-end integration.
+
+## Android app lock
+
+```mermaid
+flowchart LR
+    nanda[":app-nanda"]
+    authentication[":core:authentication"]
+    common[":core:common"]
+
+    nanda -->|implementation| authentication
+    nanda -->|implementation| common
+    authentication -->|api| common
+```
+
+`:app-nanda` owns the saved lock preference and decides when to show protected screens. `:core:authentication` runs the Android system prompt and returns an authentication result. `:core:common` defines the `PrivacyAuthenticator` contract and provides the privacy settings repository and lock session controller.

@@ -9,7 +9,7 @@ app-nanda/src/main/java/com/keelim/nandadiagnosis/
 ├── di/
 │   └── NandaPlatformModule.kt        # Hilt bindings for PrivacySettingsRepository, NotificationScheduler, TimeProvider
 ├── ui/
-│   ├── screen/main/MainActivity.kt   # FragmentActivity host wiring KeelimAppShell, BiometricPrivacyAuthenticator, and WellnessRoute
+│   ├── screen/main/MainActivity.kt   # FragmentActivity host wiring KeelimAppShell, AndroidDeviceAuthenticator, and WellnessRoute
 │   └── theme/NandaTheme.kt           # App Material 3 theme
 └── wellness/
     ├── WellnessViewModel.kt          # Core StateFlow coordinator for check-ins, care check-ins, routines, and measurements
@@ -19,7 +19,7 @@ app-nanda/src/main/java/com/keelim/nandadiagnosis/
 ```
 
 ## WHERE TO LOOK
-- `ui/screen/main/MainActivity.kt`: App entry point connecting `KeelimAppShell`, `PrivacySettingsRepository`, and `WellnessRoute`.
+- `ui/screen/main/MainActivity.kt`: App entry point that loads privacy settings before showing records and connects `KeelimAppShell` to `:core:authentication`.
 - `wellness/ui/WellnessScreen.kt`: Main 4-tab scaffold (`TODAY`, `PLAN`, `INSIGHTS`, `TOOLS`), top-bar privacy mode toggle, and tab-level `BackHandler`.
 - `wellness/ui/ToolsScreen.kt`: Health tools hub, sub-screen navigation (`MeasurementToolScreen`, `MorningSignalRoute`) with `BackHandler`, and `PrivacySettings` switches (`appLockEnabled`, `obscureRecentApps`, `blockScreenshots`).
 - `wellness/morning/MorningSignalViewModel.kt`: Daily reminder state and notification scheduling logic.
@@ -28,7 +28,7 @@ app-nanda/src/main/java/com/keelim/nandadiagnosis/
 - **Daily Care & Condition Check-In (`Today`)**: One-tap care weather logging (`Comfortable`, `A little noticeable`, `Needs attention`) and detailed daily condition check-ins.
 - **Weekly Routine Plan (`Plan`)**: Routine creation, weekly completion tracking, and duration validation.
 - **Condition Trend & Insights (`Insights`)**: 7-day / 28-day condition trend charts and pattern recognition with privacy-mode masking.
-- **Health & Privacy Tools (`Tools`)**: Body measurement records with ruler mode, morning signal reminder configuration, and persisted platform privacy controls (`FLAG_SECURE` screenshot blocking, recent-apps blur, biometric app lock).
+- **Health & Privacy Tools (`Tools`)**: Body measurement records with ruler mode, morning signal reminders, screenshot blocking, recent-apps obscuring, and opt-in app lock. With app lock enabled, a new process requires device authentication before showing records.
 
 ## CONVENTIONS
 - **State Management**: Use `collectAsStateWithLifecycle()` for all ViewModel state flows.

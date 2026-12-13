@@ -1,5 +1,26 @@
 # Unresolved findings
 
+## Compose Multiplatform on iosX64 (2026-12-12 KST)
+
+During configuration for `:app-nanda:testDebugUnitTest`, Gradle reported
+missing `iosX64` variants for Compose Multiplatform 1.13.0 dependencies in
+`commonMain`, `nativeMain`, `appleMain` and `iosMain`. The Android task passed
+all 12 tests. The Intel iOS simulator target remains unverified.
+
+## app-nanda device authentication compatibility (2026-11-30 KST)
+
+The app now waits for the saved privacy settings and requires authentication in a
+new process when app lock is enabled. AndroidX Biometric 1.1.0 supports the
+combined strong-biometric and device-credential prompt on API 26–27 and API 30+.
+On API 28–29, unlocking requires an enrolled strong biometric. A user on one of
+those versions with app lock already enabled needs to enroll a supported
+biometric in Android Settings before unlocking. Device prompts and recovery
+after removing an enrolled credential still require on-device verification.
+
+The `testDebugUnitTest` tasks passed for `:core:authentication` and `:app-nanda`
+(11 tests in total). `:core:common` compiled as a dependency. Its standalone
+`testDebugUnitTest` task is unavailable for its Kotlin Multiplatform Android target.
+
 ## app-nanda debug build verification (2026-11-10 KST)
 
 The explicitly requested `:app-nanda:assembleDebug` failed during dependency resolution with JDK 17: `:app-nanda:debugCompileClasspath` could not resolve `:core:component` because `Cannot determine the version of Skiko for Compose '1.10.1'`. No app compilation or new APK was verified. Log: `/tmp/app-nanda-build-java17.log` (session-local). The default Java 21 installation lacks `javac`; this prerequisite was bypassed using the existing `/workspace/.tools/java17` JDK. Gradle downloads required JVM proxy properties derived from the supplied proxy environment.
@@ -313,3 +334,22 @@ annotations provide exit codes. The dependency diffs still need review.
 Recent records are available inside Nanda. Export, whole-history deletion, and
 an in-app privacy-policy destination still need implementation before they can
 be offered as actions. The Tools data section currently shows the storage note.
+
+## Deprecated API migration verification
+
+The Kotlin Multiplatform modules `:core:component`, `:core:common`,
+`:core:device`, and `:shared`, and the JVM module `:core:model`, have no
+`testDebugUnitTest` task. The Play update launcher therefore has no direct
+module unit-test result. A live immediate update needs an eligible Play build
+and update.
+
+Common Android CI on `develop` fails its wrapper verification step. The
+verification script expects Gradle 9.9.2 and both wrappers now point to 9.9.3.
+[Develop CI run](https://github.com/keelim/all/actions/runs/46195082547)
+
+The Firebase AI Logic migration can exercise prompt handling with mock
+responses. Live requests depend on enabling Firebase AI Logic and the Gemini
+Developer API in the provider project and using that project's app
+configuration. MySenior exposes the shared Lab from Settings and has no
+default Firebase app configuration in the current source. Its prompt request
+returns a setup failure until Firebase is configured for MySenior.

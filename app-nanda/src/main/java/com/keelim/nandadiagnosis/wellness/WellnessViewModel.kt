@@ -47,7 +47,7 @@ class WellnessViewModel @Inject constructor(
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.Eagerly,
-            initialValue = WellnessUiState(),
+            initialValue = WellnessUiState(isLoading = true),
         )
 
     init {

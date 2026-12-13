@@ -54,7 +54,6 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtime)
             implementation(libs.androidx.lifecycle.viewModel.ktx)
             implementation(libs.androidx.activity.compose)
-            implementation(libs.androidx.bio)
             implementation(libs.androidx.dataStore.preferences)
             implementation(libs.androidx.work.ktx)
             implementation(libs.fragment.ktx)

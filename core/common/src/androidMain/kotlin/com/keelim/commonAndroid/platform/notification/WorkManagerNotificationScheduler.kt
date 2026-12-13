@@ -132,8 +132,12 @@ class PlatformNotificationWorker(
             .setAutoCancel(true)
             .apply { pendingIntent?.let(::setContentIntent) }
             .build()
-        NotificationManagerCompat.from(applicationContext).notify(id.hashCode(), notification)
-        return Result.success()
+        return try {
+            NotificationManagerCompat.from(applicationContext).notify(id.hashCode(), notification)
+            Result.success()
+        } catch (_: SecurityException) {
+            Result.failure()
+        }
     }
 }
 

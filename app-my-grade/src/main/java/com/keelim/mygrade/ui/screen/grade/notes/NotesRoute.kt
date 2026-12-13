@@ -43,6 +43,7 @@ import com.keelim.composeutil.resource.space12
 import com.keelim.composeutil.resource.space8
 import com.keelim.core.designsystem.component.KuiButton
 import com.keelim.core.designsystem.component.KuiEmptyState
+import com.keelim.core.designsystem.theme.KeelimDesignSystemTheme
 import com.keelim.core.resource.Res
 import com.keelim.core.resource.common_action_retry
 import com.keelim.model.Notices
@@ -154,24 +155,30 @@ fun NoteSuccessSection(
     }
 }
 
-@Preview
+@Preview(showBackground = true, widthDp = 412, heightDp = 480)
 @Composable
 fun PreviewNotesScreen() {
-    NotesScreen(
-        uiState = SealedUiState.Success(
-            value = listOf(
-                Notices(
-                    title = "hi",
-                    note = "note",
-                ),
-                Notices(
-                    title = "hi",
-                    note = "notes",
+    KeelimDesignSystemTheme {
+        NotesScreen(
+            uiState = SealedUiState.Success(
+                value = listOf(
+                    Notices(
+                        uid = 1,
+                        title = "hi",
+                        note = "note",
+                        createdAt = "2026-12-13",
+                    ),
+                    Notices(
+                        uid = 2,
+                        title = "hi",
+                        note = "notes",
+                        createdAt = "2026-12-13",
+                    ),
                 ),
             ),
-        ),
-        onDeleteClick = {},
-    )
+            onDeleteClick = {},
+        )
+    }
 }
 
 @Composable

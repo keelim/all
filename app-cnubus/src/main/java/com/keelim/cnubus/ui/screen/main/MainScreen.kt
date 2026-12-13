@@ -24,7 +24,9 @@ import androidx.compose.ui.util.fastForEachIndexed
 import androidx.compose.ui.util.trace
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.keelim.cnubus.ui.screen.root.MapEvent
 import com.keelim.cnubus.ui.screen.root.RootRoute
+import com.keelim.cnubus.ui.screen.root.RootScreen
 import com.keelim.cnubus.ui.screen.root.RootViewModel
 import com.keelim.cnubus.ui.screen.setting.ScreenAction
 import com.keelim.cnubus.ui.screen.setting.SettingScreen
@@ -32,6 +34,8 @@ import com.keelim.common.extensions.toast
 import com.keelim.composeutil.resource.space4
 import com.keelim.composeutil.resource.space8
 import com.keelim.composeutil.util.permission.SimpleAcquirePermissions
+import com.keelim.core.data.model.locationList
+import com.keelim.core.designsystem.theme.KeelimDesignSystemTheme
 import com.keelim.core.resource.Res
 import com.keelim.core.resource.cnubus_permission_granted
 import com.keelim.core.resource.cnubus_tab_favorite
@@ -83,6 +87,7 @@ fun MainScreen(
     onNavigateMap: () -> Unit,
     onSetMode: (String) -> Unit,
     onNavigateAppSetting: () -> Unit,
+    routeContent: @Composable (Int) -> Unit = { RootRoute(onRootClick = {}) },
 ) = trace("MainScreen") {
     val tabItems = listOf(
         TabItem(title = stringResource(Res.string.cnubus_tab_route_a), mode = "a"),
@@ -105,6 +110,7 @@ fun MainScreen(
             onNavigateAppSetting = onNavigateAppSetting,
             onNavigateMap = onNavigateMap,
             tabItems = tabItems,
+            routeContent = routeContent,
         )
     }
 }
@@ -153,6 +159,7 @@ fun PagerContent(
     onNavigateAppSetting: () -> Unit,
     tabItems: List<TabItem>,
     paddingValues: PaddingValues = PaddingValues(horizontal = space8, vertical = space4),
+    routeContent: @Composable (Int) -> Unit = { RootRoute(onRootClick = {}) },
 ) = trace("PagerContent") {
     val context = LocalContext.current
     HorizontalPager(
@@ -179,19 +186,27 @@ fun PagerContent(
                 },
             )
 
-            else -> RootRoute(
-                onRootClick = {},
-            )
+            else -> routeContent(index)
         }
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, widthDp = 412, heightDp = 892)
 @Composable
 private fun PreviewMainScreen() {
-    MainScreen(
-        onNavigateMap = {},
-        onNavigateAppSetting = {},
-        onSetMode = {},
-    )
+    KeelimDesignSystemTheme {
+        MainScreen(
+            onNavigateMap = {},
+            onNavigateAppSetting = {},
+            onSetMode = {},
+            routeContent = {
+                RootScreen(
+                    uiState = MapEvent.MigrateSuccess(locationList.take(4)),
+                    query = "",
+                    onQueryChange = {},
+                    onRootClick = {},
+                )
+            },
+        )
+    }
 }

@@ -1,8 +1,13 @@
 package com.keelim.composeutil.component.datepicker
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material3.Surface
 import com.keelim.core.designsystem.component.KuiButton
 import com.keelim.core.designsystem.component.KuiDatePicker
 import com.keelim.core.designsystem.component.KuiDatePickerDialog
@@ -15,7 +20,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.keelim.core.designsystem.theme.KeelimDesignSystemTheme
+import com.keelim.core.designsystem.theme.KuiTheme
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -80,8 +88,37 @@ fun PreviewCustomDatePicker() {
     CustomDatePicker()
 }
 
-@Preview
+@Preview(showBackground = true, widthDp = 412)
 @Composable
 fun PreviewCustomDatePickerDialog() {
-    CustomDatePickerDialog(onAccept = {}, onCancel = {})
+    KeelimDesignSystemTheme {
+        val state = rememberDatePickerState()
+        Surface(
+            shape = KuiTheme.shapes.extraLarge,
+            color = KuiTheme.colorScheme.surface,
+        ) {
+            Column(modifier = Modifier.padding(KuiTheme.spacing.space4)) {
+                KuiDatePicker(state = state)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(KuiTheme.spacing.space2, Alignment.End),
+                ) {
+                    KuiButton(onClick = {}) {
+                        KuiText(
+                            text = "Cancel",
+                            style = KuiTheme.typography.labelLarge,
+                            color = KuiTheme.colorScheme.onPrimary,
+                        )
+                    }
+                    KuiButton(onClick = {}) {
+                        KuiText(
+                            text = "Accept",
+                            style = KuiTheme.typography.labelLarge,
+                            color = KuiTheme.colorScheme.onPrimary,
+                        )
+                    }
+                }
+            }
+        }
+    }
 }

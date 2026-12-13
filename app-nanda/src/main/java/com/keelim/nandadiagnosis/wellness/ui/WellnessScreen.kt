@@ -87,6 +87,8 @@ internal fun WellnessScreen(
     onSetRoutineCompletion: (Routine, Boolean, Int?) -> Unit,
     onDeleteRoutine: (Routine) -> Unit,
     canLoadAd: Boolean = false,
+    privacyOptionsRequired: Boolean = false,
+    onOpenAdPrivacyOptions: () -> Unit = {},
     privacySettings: PrivacySettings = PrivacySettings(
         appLockEnabled = false,
         obscureRecentApps = true,
@@ -229,6 +231,8 @@ internal fun WellnessScreen(
                     uiState = uiState,
                     privacyMode = privacyMode,
                     onPrivacyModeChange = updatePrivacyMode,
+                    privacyOptionsRequired = privacyOptionsRequired,
+                    onOpenAdPrivacyOptions = onOpenAdPrivacyOptions,
                     privacySettings = privacySettings,
                     onUpdatePrivacySettings = onUpdatePrivacySettings,
                     onNavigateToTab = { selectedTabIndex = it.ordinal },

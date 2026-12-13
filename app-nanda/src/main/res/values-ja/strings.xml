@@ -144,6 +144,7 @@
     <string name="wellness_care_weather_helper">今の体の調子をワンタップで記録します。</string>
     <string name="wellness_checkin_description">睡眠、ストレス、活力を記録しましょう。</string>
     <string name="wellness_tools_capture">スクリーンショットをブロック</string>
+    <string name="wellness_tools_ad_privacy_options">広告のプライバシー設定</string>
     <string name="wellness_tools_privacy_hint">記録の詳細を隠し、履歴画面の非表示とスクリーンショットのブロックをまとめて切り替えます。</string>
     <string name="wellness_tools_lock_hint">端末認証でアプリのロックを解除します。</string>
     <string name="wellness_care_choose_condition">体調を選ぶとタグを追加できます。</string>

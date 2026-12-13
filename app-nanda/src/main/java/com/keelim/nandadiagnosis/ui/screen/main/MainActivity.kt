@@ -114,6 +114,8 @@ class MainActivity : FragmentActivity() {
                 ) {
                     WellnessRoute(
                         canLoadAd = adsState.canRequestAds,
+                        privacyOptionsRequired = adsState.privacyOptionsRequired,
+                        onOpenAdPrivacyOptions = adsController::showPrivacyOptions,
                         privacySettings = settings,
                         onUpdatePrivacySettings = { updated ->
                             lifecycleScope.launch {

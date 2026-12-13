@@ -51,3 +51,4 @@ app-nanda/src/main/java/com/keelim/nandadiagnosis/
 ## NOTES
 - Relies heavily on `shared` and `core:data:data-impl` for database entities and repositories.
 - Min SDK 26 is strictly enforced due to notification and background work requirements.
+- `<profileable android:shell="true" tools:targetApi="q" />` is declared in `AndroidManifest.xml` for release profiling.

@@ -1,5 +1,12 @@
 # Unresolved findings
 
+## Compose Multiplatform on iosX64 (2026-12-12 KST)
+
+During configuration for `:app-nanda:testDebugUnitTest`, Gradle reported
+missing `iosX64` variants for Compose Multiplatform 1.13.0 dependencies in
+`commonMain`, `nativeMain`, `appleMain` and `iosMain`. The Android task passed
+all 12 tests. The Intel iOS simulator target remains unverified.
+
 ## app-nanda device authentication compatibility (2026-11-30 KST)
 
 The app now waits for the saved privacy settings and requires authentication in a

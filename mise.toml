@@ -25,12 +25,7 @@ test -n "$expected_runtime"
 test "$runtime" = "$expected_runtime"
 test "$vendor" = 'Eclipse Adoptium'
 test "$(javac -version 2>&1)" = "javac ${expected_runtime%+*}"
-for property in distributionUrl distributionSha256Sum; do
-  root_value="$(sed -n "s/^${property}=//p" gradle/wrapper/gradle-wrapper.properties)"
-  build_logic_value="$(sed -n "s/^${property}=//p" build-logic/gradle/wrapper/gradle-wrapper.properties)"
-  test -n "$root_value"
-  test "$root_value" = "$build_logic_value"
-done
+sh .github/scripts/verify-gradle-wrapper.sh
 ''',
   "./gradlew --version",
 ]

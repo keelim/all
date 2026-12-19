@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -60,6 +62,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -97,6 +100,7 @@ internal fun TodayScreen(
     showCheckIn: Boolean,
     onShowCheckInChange: (Boolean) -> Unit,
     onOpenPlan: () -> Unit,
+    contentPadding: PaddingValues = PaddingValues(),
     listState: LazyListState? = null,
 ) = trace("TodayScreen") {
     val today = remember { LocalDate.now() }
@@ -133,12 +137,18 @@ internal fun TodayScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding()),
+            )
+        },
     ) { padding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier.fillMaxSize().consumeWindowInsets(padding),
             state = listState ?: rememberLazyListState(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
+            contentPadding = contentPadding.plus(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (uiState.isLoading) {
@@ -302,19 +312,19 @@ private fun CareWeatherSection(
     privacyMode: Boolean,
     onSave: (CareCondition, Boolean?, Boolean?, Boolean?) -> Unit,
 ) {
-    var conditionName by remember(date, privacyMode) {
+    var conditionName by rememberSaveable(date.toString(), privacyMode) {
         mutableStateOf(checkIn?.condition?.name.takeUnless { privacyMode })
     }
-    var sweat by remember(date, privacyMode) {
+    var sweat by rememberSaveable(date.toString(), privacyMode) {
         mutableStateOf(checkIn?.sweat?.takeUnless { privacyMode } ?: false)
     }
-    var friction by remember(date, privacyMode) {
+    var friction by rememberSaveable(date.toString(), privacyMode) {
         mutableStateOf(checkIn?.friction?.takeUnless { privacyMode } ?: false)
     }
-    var dryness by remember(date, privacyMode) {
+    var dryness by rememberSaveable(date.toString(), privacyMode) {
         mutableStateOf(checkIn?.dryness?.takeUnless { privacyMode } ?: false)
     }
-    var hasLocalEdits by remember(date, privacyMode) { mutableStateOf(false) }
+    var hasLocalEdits by rememberSaveable(date.toString(), privacyMode) { mutableStateOf(false) }
     val selectedCondition = conditionName?.let { name ->
         CareCondition.entries.firstOrNull { it.name == name }
     }

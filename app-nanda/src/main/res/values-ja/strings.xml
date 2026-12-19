@@ -106,6 +106,10 @@
     <string name="morning_signal_confirm">完了</string>
     <string name="morning_signal_schedule_note">端末の状態により通知が少し遅れる場合があります。</string>
     <string name="morning_signal_permission_denied">モーニングシグナルを使うには、システム設定で通知を許可してください。</string>
+    <string name="morning_signal_permission_rationale_title">モーニングシグナルの通知を許可</string>
+    <string name="morning_signal_permission_rationale_message">設定した時刻に毎朝のチェックイン通知を送るためだけに通知権限を使用します。</string>
+    <string name="morning_signal_permission_continue">続ける</string>
+    <string name="morning_signal_open_settings">アプリ設定を開く</string>
     <string name="morning_signal_schedule_failed">モーニングシグナルを予約できませんでした。もう一度お試しください。</string>
     <string name="morning_signal_notification_title">モーニングシグナル</string>
     <string name="morning_signal_notification_body">今日のコンディションを記録してみましょう。</string>
@@ -140,6 +144,7 @@
     <string name="wellness_care_weather_helper">今の体の調子をワンタップで記録します。</string>
     <string name="wellness_checkin_description">睡眠、ストレス、活力を記録しましょう。</string>
     <string name="wellness_tools_capture">スクリーンショットをブロック</string>
+    <string name="wellness_tools_ad_privacy_options">広告のプライバシー設定</string>
     <string name="wellness_tools_privacy_hint">記録の詳細を隠し、履歴画面の非表示とスクリーンショットのブロックをまとめて切り替えます。</string>
     <string name="wellness_tools_lock_hint">端末認証でアプリのロックを解除します。</string>
     <string name="wellness_care_choose_condition">体調を選ぶとタグを追加できます。</string>

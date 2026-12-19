@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -81,6 +83,7 @@ internal fun PlanScreen(
     onDeleteRoutine: (Routine) -> Unit,
     suggestion: WeeklyReviewAction?,
     onDismissSuggestion: () -> Unit,
+    contentPadding: PaddingValues = PaddingValues(),
 ) = trace("PlanScreen") {
     val today = remember { LocalDate.now() }
     val todayIso = today.toString()
@@ -95,14 +98,19 @@ internal fun PlanScreen(
         label = "planWeeklyProgress",
     )
     var showAddSheet by rememberSaveable { mutableStateOf(false) }
-    var pendingDelete by remember { mutableStateOf<Routine?>(null) }
+    var pendingDeleteId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val pendingDelete = pendingDeleteId?.let { id ->
+        uiState.routines.firstOrNull { it.id == id }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         floatingActionButton = {
             if (uiState.routines.isNotEmpty()) {
                 ExtendedFloatingActionButton(
                     onClick = { showAddSheet = true },
+                    modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding()),
                     shape = CircleShape,
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -119,8 +127,8 @@ internal fun PlanScreen(
         },
     ) { padding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 112.dp),
+            modifier = Modifier.fillMaxSize().consumeWindowInsets(padding),
+            contentPadding = contentPadding.plus(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 112.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item(key = "planHeader") {
@@ -233,7 +241,7 @@ internal fun PlanScreen(
                         onToggle = {
                             onSetRoutineCompletion(routine, !completedToday, null)
                         },
-                        onDelete = { pendingDelete = routine },
+                        onDelete = { pendingDeleteId = routine.id },
                         modifier = Modifier.animateItem(),
                     )
                 }
@@ -258,7 +266,7 @@ internal fun PlanScreen(
 
     pendingDelete?.let { routine ->
         AlertDialog(
-            onDismissRequest = { pendingDelete = null },
+            onDismissRequest = { pendingDeleteId = null },
             title = {
                 Text(
                     text = stringResource(R.string.wellness_routine_delete_title),
@@ -279,7 +287,7 @@ internal fun PlanScreen(
             confirmButton = {
                 TextButton(onClick = {
                     onDeleteRoutine(routine)
-                    pendingDelete = null
+                    pendingDeleteId = null
                 }) {
                     Text(
                         text = stringResource(R.string.wellness_confirm_delete),
@@ -289,7 +297,7 @@ internal fun PlanScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { pendingDelete = null }) {
+                TextButton(onClick = { pendingDeleteId = null }) {
                     Text(
                         text = stringResource(R.string.wellness_cancel),
                         style = MaterialTheme.typography.labelLarge,

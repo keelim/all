@@ -28,6 +28,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import com.keelim.core.designsystem.component.KuiHorizontalDivider
 import com.keelim.core.designsystem.component.KuiIcon
 import com.keelim.core.designsystem.component.KuiIconButton
+import com.keelim.core.designsystem.theme.KeelimDesignSystemTheme
 import com.keelim.core.designsystem.theme.KuiTheme
 import com.keelim.core.designsystem.component.KuiScaffold
 import com.keelim.core.designsystem.component.KuiText
@@ -51,18 +52,27 @@ import com.keelim.composeutil.resource.space2
 import com.keelim.composeutil.resource.space4
 import com.keelim.composeutil.resource.space8
 import com.keelim.core.resource.*
+import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun NotificationRoute() {
-    NotificationScreen()
+fun NotificationRoute(
+    viewModel: NotificationViewModel = hiltViewModel(),
+) {
+    val notificationState: NotificationState by
+        viewModel.notificationState.collectAsStateWithLifecycle()
+    val backPressedDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    NotificationScreen(
+        uiState = notificationState,
+        onBackClick = { backPressedDispatcher?.onBackPressed() },
+    )
 }
 
 @Composable
-private fun NotificationScreen(viewModel: NotificationViewModel = hiltViewModel()) {
-    val notificationState: NotificationState by
-        viewModel.notificationState.collectAsStateWithLifecycle()
-
+private fun NotificationScreen(
+    uiState: NotificationState,
+    onBackClick: () -> Unit,
+) {
     val listState = rememberLazyListState()
     val hasScrolled by remember { derivedStateOf { listState.firstVisibleItemScrollOffset > 0 } }
     val appBarElevation by
@@ -75,8 +85,6 @@ private fun NotificationScreen(viewModel: NotificationViewModel = hiltViewModel(
             },
             label = "",
         )
-    val onBackPressedDispatcher =
-        checkNotNull(LocalOnBackPressedDispatcherOwner.current).onBackPressedDispatcher
     KuiScaffold(
         containerColor = KuiTheme.colorScheme.surface,
         contentColor = KuiTheme.colorScheme.onSurface,
@@ -94,7 +102,7 @@ private fun NotificationScreen(viewModel: NotificationViewModel = hiltViewModel(
                 modifier = Modifier.shadow(appBarElevation),
                 title = { KuiText(text = stringResource(Res.string.settings_notification_title)) },
                 navigationIcon = {
-                    KuiIconButton(onClick = { onBackPressedDispatcher.onBackPressed() }) {
+                    KuiIconButton(onClick = onBackClick) {
                         KuiIcon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.settings_back_description))
                     }
                 },
@@ -103,7 +111,7 @@ private fun NotificationScreen(viewModel: NotificationViewModel = hiltViewModel(
         },
     ) { padding ->
         NotificationContent(
-            uiState = notificationState,
+            uiState = uiState,
             listState = listState,
             paddingValues = padding,
         )
@@ -233,10 +241,32 @@ private fun NotificationListCard(
     }
 }
 
-@Preview
+@Preview(showBackground = true, widthDp = 412, heightDp = 720)
 @Composable
 private fun PreviewNotificationScreen() {
-    NotificationScreen()
+    KeelimDesignSystemTheme {
+        NotificationScreen(
+            uiState = NotificationState.Success(
+                fixedItems = persistentListOf(
+                    Notification(
+                        date = "2026.12.13",
+                        title = "고정 공지",
+                        desc = "서비스 점검 안내입니다.",
+                        fixed = true,
+                    ),
+                ),
+                generalItems = persistentListOf(
+                    Notification(
+                        date = "2026.12.12",
+                        title = "업데이트 안내",
+                        desc = "새로운 기능이 추가되었습니다.",
+                        fixed = false,
+                    ),
+                ),
+            ),
+            onBackClick = {},
+        )
+    }
 }
 
 @Preview

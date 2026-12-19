@@ -1,6 +1,5 @@
 package com.keelim.nandadiagnosis.wellness.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -64,14 +63,12 @@ internal enum class ConditionMetric { SLEEP, STRESS, ENERGY, DESIRE, CONFIDENCE 
 internal fun InsightsScreen(
     uiState: WellnessUiState,
     privacyMode: Boolean,
-    isActive: Boolean,
-    onOpenCheckIn: () -> Unit,
-    onChooseAction: (WeeklyReviewAction) -> Unit,
+    onOpenWeeklyReview: () -> Unit = {},
+    contentPadding: PaddingValues = PaddingValues(),
 ) = trace("InsightsScreen") {
     var periodDays by rememberSaveable { mutableIntStateOf(7) }
     var metric by rememberSaveable { mutableStateOf(ConditionMetric.SLEEP) }
     var showTrendValues by rememberSaveable(privacyMode) { mutableStateOf(false) }
-    var showWeeklyReview by rememberSaveable(privacyMode) { mutableStateOf(false) }
     val insightsListState = rememberLazyListState()
     val today = LocalDate.now()
     val review = if (privacyMode || uiState.isLoading) {
@@ -87,22 +84,6 @@ internal fun InsightsScreen(
             )
         }
     }
-    BackHandler(enabled = isActive && showWeeklyReview && review != null) { showWeeklyReview = false }
-    if (showWeeklyReview && review != null) {
-        WeeklyReviewDetails(
-            review = review,
-            onBack = { showWeeklyReview = false },
-            onOpenCheckIn = {
-                showWeeklyReview = false
-                onOpenCheckIn()
-            },
-            onChooseAction = { action ->
-                showWeeklyReview = false
-                onChooseAction(action)
-            },
-        )
-        return@trace
-    }
     val checkInsByDate = remember(uiState.checkIns) { uiState.checkIns.associateBy { it.localDate } }
     val trendDates = remember(today, periodDays) {
         List(periodDays) { index -> today.minusDays((periodDays - 1 - index).toLong()) }
@@ -114,7 +95,7 @@ internal fun InsightsScreen(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         state = insightsListState,
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
+        contentPadding = contentPadding.plus(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item(key = "insightsHeader") {
@@ -128,7 +109,7 @@ internal fun InsightsScreen(
             WeeklyReviewCard(
                 review = review,
                 privacyMode = privacyMode,
-                onOpenReview = { showWeeklyReview = true },
+                onOpenReview = onOpenWeeklyReview,
             )
         }
         item(key = "recentRecords") {

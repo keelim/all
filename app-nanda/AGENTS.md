@@ -15,13 +15,14 @@ app-nanda/src/main/java/com/keelim/nandadiagnosis/
     ├── WellnessViewModel.kt          # Core StateFlow coordinator for check-ins, care check-ins, routines, and measurements
     ├── ads/                          # Consent and adaptive AdMob banner controllers
     ├── morning/                      # MorningSignalViewModel and daily reminder scheduling
-    └── ui/                           # Compose screens (WellnessScreen, Today/BuddyScreen, Plan/RoutineScreen, InsightsScreen, ToolsScreen, MorningSignalScreen)
+    └── ui/                           # Compose screens (WellnessScreen, NandaNavigation, Today/BuddyScreen, Plan/RoutineScreen, InsightsScreen, ToolsScreen, MorningSignalScreen)
 ```
 
 ## WHERE TO LOOK
 - `ui/screen/main/MainActivity.kt`: App entry point that loads privacy settings before showing records and connects `KeelimAppShell` to `:core:authentication`.
-- `wellness/ui/WellnessScreen.kt`: Main 4-tab scaffold (`TODAY`, `PLAN`, `INSIGHTS`, `TOOLS`), top-bar privacy mode toggle, and tab-level `BackHandler`.
-- `wellness/ui/ToolsScreen.kt`: Health tools hub, sub-screen navigation (`MeasurementToolScreen`, `MorningSignalRoute`) with `BackHandler`, and `PrivacySettings` switches (`appLockEnabled`, `obscureRecentApps`, `blockScreenshots`).
+- `wellness/ui/WellnessScreen.kt`: Main 4-tab adaptive `NavigationSuiteScaffold` (`TODAY`, `PLAN`, `INSIGHTS`, `TOOLS`), collapsible top-bar privacy mode toggle, and Navigation 3 `NavDisplay` multi-backstack ("exit through home", no legacy `BackHandler`).
+- `wellness/ui/NandaNavigation.kt`: `NandaNavigationState` and `NandaNavigator` typed to `AppRoute` (`NandaRoute` in `:core:navigation`) with reflection-free saveable back stacks.
+- `wellness/ui/ToolsScreen.kt`: Health tools hub, Navigation 3 sub-screen callbacks (`Measurements`, `MorningSignal`), `PrivacySettings` switches (`appLockEnabled`, `obscureRecentApps`, `blockScreenshots`), and conditional UMP ad privacy options entry when required by consent state.
 - `wellness/morning/MorningSignalViewModel.kt`: Daily reminder state and notification scheduling logic.
 
 ## FEATURES
@@ -50,3 +51,4 @@ app-nanda/src/main/java/com/keelim/nandadiagnosis/
 ## NOTES
 - Relies heavily on `shared` and `core:data:data-impl` for database entities and repositories.
 - Min SDK 26 is strictly enforced due to notification and background work requirements.
+- `<profileable android:shell="true" tools:targetApi="q" />` is declared in `AndroidManifest.xml` for release profiling.

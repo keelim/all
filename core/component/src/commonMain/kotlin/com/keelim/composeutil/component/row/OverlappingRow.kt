@@ -28,6 +28,7 @@ fun OverlappingRow(
         content = content,
         measurePolicy = { measurables, constraints ->
             val placeables = measurables.map { it.measure(constraints) }
+            if (placeables.isEmpty()) return@Layout layout(0, 0) {}
             val widthsExceptFirst = placeables.subList(1, placeables.size).sumOf { it.width }
             val firstWidth = placeables.getOrNull(0)?.width ?: 0
             val width = (widthsExceptFirst * factor + firstWidth).toInt()

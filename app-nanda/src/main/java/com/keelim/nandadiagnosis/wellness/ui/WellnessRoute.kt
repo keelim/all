@@ -1,11 +1,7 @@
 package com.keelim.nandadiagnosis.wellness.ui
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.keelim.common.platform.privacy.PrivacySettings
@@ -16,6 +12,8 @@ import java.time.Duration
 @Composable
 fun WellnessRoute(
     canLoadAd: Boolean,
+    privacyOptionsRequired: Boolean = false,
+    onOpenAdPrivacyOptions: () -> Unit = {},
     privacySettings: PrivacySettings = PrivacySettings(
         appLockEnabled = false,
         obscureRecentApps = true,
@@ -28,29 +26,26 @@ fun WellnessRoute(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    Box(
-        // KeelimAppShell applies this padding without consuming the window insets.
-        modifier = Modifier.consumeWindowInsets(ScaffoldDefaults.contentWindowInsets),
-    ) {
-        WellnessScreen(
-            uiState = uiState,
-            onSaveCheckIn = viewModel::saveCheckIn,
-            onSaveCareCheckIn = viewModel::saveCareCheckIn,
-            onDeleteCheckIn = viewModel::deleteCheckIn,
-            onSaveMeasurement = viewModel::saveMeasurement,
-            onAddRoutine = viewModel::addRoutine,
-            onSetRoutineCompletion = { routine, checked, duration ->
-                viewModel.setRoutineCompletion(
-                    routine = routine,
-                    checked = checked,
-                    duration = duration,
-                )
-            },
-            onDeleteRoutine = viewModel::deleteRoutine,
-            canLoadAd = canLoadAd,
-            privacySettings = privacySettings,
-            onUpdatePrivacySettings = onUpdatePrivacySettings,
-            morningSignalViewModel = morningSignalViewModel,
-        )
-    }
+    WellnessScreen(
+        uiState = uiState,
+        onSaveCheckIn = viewModel::saveCheckIn,
+        onSaveCareCheckIn = viewModel::saveCareCheckIn,
+        onDeleteCheckIn = viewModel::deleteCheckIn,
+        onSaveMeasurement = viewModel::saveMeasurement,
+        onAddRoutine = viewModel::addRoutine,
+        onSetRoutineCompletion = { routine, checked, duration ->
+            viewModel.setRoutineCompletion(
+                routine = routine,
+                checked = checked,
+                duration = duration,
+            )
+        },
+        onDeleteRoutine = viewModel::deleteRoutine,
+        canLoadAd = canLoadAd,
+        privacyOptionsRequired = privacyOptionsRequired,
+        onOpenAdPrivacyOptions = onOpenAdPrivacyOptions,
+        privacySettings = privacySettings,
+        onUpdatePrivacySettings = onUpdatePrivacySettings,
+        morningSignalViewModel = morningSignalViewModel,
+    )
 }

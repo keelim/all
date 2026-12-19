@@ -9,22 +9,6 @@ A multi-app Android and Compose Multiplatform repository for six apps and shared
 ├── AGENTS.md → Working guide
 ├── CLAUDE.md → Same guide for Claude
 ├── DESIGN.md → Kui design tokens, themes, and primitive catalog (mirrors core:designsystem)
-├── docs/
-│   ├── architecture.md → Components and data flow
-│   ├── business-rules.md → Domain meaning and edge cases
-│   ├── security.md → Access, credentials, and protected data
-│   ├── standards.md → Change and verification rules
-│   ├── engineering-notes.md → Operational traps
-│   ├── operations.md → Setup and scoped commands
-│   ├── contracts.md → Consumer inputs, outputs, and failures
-│   ├── tracking/
-│   │   ├── status.md → Capabilities and verified scope
-│   │   ├── findings.md → Unresolved issues
-│   │   └── decisions/
-│   │       ├── index.md → Decision index
-│   │       ├── 0001-shared-ui-boundary.md → Canonical tokens with compatibility widgets
-│   │       └── 0002-focused-module-checks.md → Changed-module unit tests only
-│   └── AGENTS.md → Operational documentation boundary
 ├── journeys/
 │   ├── AGENTS.md → Multi-app Journey XML E2E suite ownership and invariants
 │   ├── app-*-journey.xml → Per-app Android CLI Journey XML definitions
@@ -127,10 +111,10 @@ Each registered feature has an `api/` subproject for its public contract and an 
 
 ## Before work
 
-Read `docs/standards.md`, `docs/engineering-notes.md`, and the closest module guide.
+Read the external OKF bundle for `all` (`~/Desktop/docs/okf/all/index.md`, especially `policies/standards.md` and `references/engineering-notes.md`) and the closest module guide.
 
 Before module/dependency work inspect `settings.gradle.kts`, `gradle/libs.versions.toml`, and `build-logic/AGENTS.md`. Before schema changes inspect the owning `shared`/database/protobuf guide. Before app work inspect its current entry screens, not an old feature list. Design-system changes require both provider and consumer guides; source discovery uses the owning all index.
 
 ## Problem routing
 
-Immediately report exposed signing/provider credentials, loss of user records, or a schema/navigation change that crosses app ownership without authorization. Record other unresolved issues and unavailable allowed test tasks in `docs/tracking/findings.md`.
+Immediately report exposed signing/provider credentials, loss of user records, or a schema/navigation change that crosses app ownership without authorization. Record other unresolved issues and unavailable allowed test tasks in `~/Desktop/docs/okf/all/references/tracking-findings.md`.

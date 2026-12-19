@@ -85,10 +85,11 @@ internal fun WeeklyReviewDetails(
     onBack: () -> Unit,
     onOpenCheckIn: () -> Unit,
     onChooseAction: (WeeklyReviewAction) -> Unit,
+    contentPadding: PaddingValues = PaddingValues(),
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(20.dp),
+        contentPadding = contentPadding.plus(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item(key = "back") {

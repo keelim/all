@@ -406,34 +406,36 @@ private fun PreviewListItem() {
     }
 }
 
-@Preview
+@Preview(showBackground = true, widthDp = 412, heightDp = 720)
 @Composable
 private fun PreviewEcocalMainSection() {
-    EcocalMainSection(
-        state = rememberLazyListState(),
-        entries = mapOf(
-            "a" to listOf(
-                EcoCalModel(
-                    country = "Congo, Democratic Republic of the",
-                    date = "ridiculus",
-                    priority = LOW,
-                    time = "penatibus",
-                    title = "option",
+    KeelimDesignSystemTheme {
+        EcocalMainSection(
+            state = rememberLazyListState(),
+            entries = mapOf(
+                "2026-12-14" to listOf(
+                    EcoCalModel(
+                        country = "United States",
+                        date = "2026-12-14",
+                        priority = LOW,
+                        time = "09:00",
+                        title = "CPI Release",
+                    ),
+                ),
+                "2026-12-15" to listOf(
+                    EcoCalModel(
+                        country = "Korea",
+                        date = "2026-12-15",
+                        priority = Holiday,
+                        time = "14:00",
+                        title = "Market Holiday",
+                    ),
                 ),
             ),
-            "b" to listOf(
-                EcoCalModel(
-                    country = "Congo, Democratic Republic of the",
-                    date = "ridiculus",
-                    priority = Holiday,
-                    time = "penatibus",
-                    title = "option",
-                ),
-            ),
-        ),
-        onCountryClick = {},
-        modifier = Modifier.background(KuiTheme.colorScheme.surface),
-    )
+            onCountryClick = {},
+            modifier = Modifier.background(KuiTheme.colorScheme.surface),
+        )
+    }
 }
 
 @Composable

@@ -1,6 +1,7 @@
 package com.keelim.composeutil.component.tab
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import com.keelim.core.designsystem.theme.KeelimDesignSystemTheme
 import com.keelim.core.designsystem.theme.KuiTheme
 import com.keelim.core.designsystem.component.KuiPrimaryTabRow
 import com.keelim.core.designsystem.component.KuiTab
@@ -33,22 +34,25 @@ fun MultiTab(
                 KuiText(
                     text = data,
                     style = KuiTheme.typography.titleMedium,
+                    color = KuiTheme.colorScheme.onSurface,
                 )
             }
         }
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, widthDp = 412)
 @Composable
 fun PreviewMultiTab() {
-    MultiTab(
-        persistentListOf(
-            "home1",
-            "home1",
-            "home1",
-            "home1",
-            "home1",
-        ),
-    )
+    KeelimDesignSystemTheme {
+        MultiTab(
+            persistentListOf(
+                "Home",
+                "News",
+                "Saved",
+                "Alerts",
+                "More",
+            ),
+        )
+    }
 }

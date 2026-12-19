@@ -1,11 +1,18 @@
 package com.keelim.nandadiagnosis.wellness.ui
 
 import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +27,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -34,6 +42,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.trace
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,9 +55,11 @@ import com.keelim.nandadiagnosis.wellness.morning.MorningSignalViewModel
 internal fun MorningSignalRoute(
     onBack: () -> Unit,
     viewModel: MorningSignalViewModel = hiltViewModel(),
+    contentPadding: PaddingValues = PaddingValues(),
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var showPermissionRationale by rememberSaveable { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
@@ -70,12 +81,74 @@ internal fun MorningSignalRoute(
                 ) == PackageManager.PERMISSION_GRANTED
             ) {
                 viewModel.setEnabled(enabled)
+            } else if (
+                context.findActivity()?.let {
+                    ActivityCompat.shouldShowRequestPermissionRationale(
+                        it,
+                        Manifest.permission.POST_NOTIFICATIONS,
+                    )
+                } == true
+            ) {
+                showPermissionRationale = true
             } else {
                 permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         },
         onTimeChange = viewModel::setTime,
+        onOpenSettings = {
+            runCatching {
+                val intent = Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", context.packageName, null),
+                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(intent)
+            }
+        },
+        contentPadding = contentPadding,
     )
+
+    if (showPermissionRationale) {
+        AlertDialog(
+            onDismissRequest = { showPermissionRationale = false },
+            title = {
+                Text(
+                    text = stringResource(R.string.morning_signal_permission_rationale_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(R.string.morning_signal_permission_rationale_message),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showPermissionRationale = false
+                        permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    },
+                ) {
+                    Text(
+                        text = stringResource(R.string.morning_signal_permission_continue),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPermissionRationale = false }) {
+                    Text(
+                        text = stringResource(R.string.wellness_cancel),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            },
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,13 +158,15 @@ internal fun MorningSignalScreen(
     onBack: () -> Unit,
     onEnabledChange: (Boolean) -> Unit,
     onTimeChange: (Int, Int) -> Unit,
+    onOpenSettings: () -> Unit = {},
+    contentPadding: PaddingValues = PaddingValues(),
 ) = trace("MorningSignalScreen") {
     var showTimePicker by rememberSaveable { mutableStateOf(false) }
     val settings = uiState.settings
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
+        contentPadding = contentPadding.plus(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         item(key = "morningSignalHeader") {
@@ -136,19 +211,30 @@ internal fun MorningSignalScreen(
         }
         uiState.message?.let { message ->
             item(key = "morningSignalMessage") {
-                Text(
-                    text = stringResource(
-                        when (message) {
-                            MorningSignalMessage.NOTIFICATION_PERMISSION_DENIED ->
-                                R.string.morning_signal_permission_denied
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(
+                            when (message) {
+                                MorningSignalMessage.NOTIFICATION_PERMISSION_DENIED ->
+                                    R.string.morning_signal_permission_denied
 
-                            MorningSignalMessage.SCHEDULING_FAILED ->
-                                R.string.morning_signal_schedule_failed
-                        },
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
-                )
+                                MorningSignalMessage.SCHEDULING_FAILED ->
+                                    R.string.morning_signal_schedule_failed
+                            },
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                    if (message == MorningSignalMessage.NOTIFICATION_PERMISSION_DENIED) {
+                        OutlinedButton(onClick = onOpenSettings) {
+                            Text(
+                                text = stringResource(R.string.morning_signal_open_settings),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -194,4 +280,10 @@ internal fun MorningSignalScreen(
             },
         )
     }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

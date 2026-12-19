@@ -212,6 +212,7 @@
     <string name="wellness_tools_app_lock">App lock</string>
     <string name="wellness_tools_recent_blur">Hide recent-app preview</string>
     <string name="wellness_tools_capture">Block screenshots</string>
+    <string name="wellness_tools_ad_privacy_options">Ad privacy options</string>
     <string name="wellness_tools_data">Data</string>
     <string name="wellness_tools_export">Export data</string>
     <string name="wellness_tools_delete_all">Delete all data</string>
@@ -236,6 +237,10 @@
     <string name="morning_signal_confirm">Done</string>
     <string name="morning_signal_schedule_note">The reminder may arrive a little later depending on device conditions.</string>
     <string name="morning_signal_permission_denied">Allow notifications in system settings to use the morning signal.</string>
+    <string name="morning_signal_permission_rationale_title">Allow notifications for morning signal</string>
+    <string name="morning_signal_permission_rationale_message">Notifications are used only to send your daily morning check-in reminder at the time you choose.</string>
+    <string name="morning_signal_permission_continue">Continue</string>
+    <string name="morning_signal_open_settings">Open app settings</string>
     <string name="morning_signal_schedule_failed">The morning signal could not be scheduled. Please try again.</string>
     <string name="morning_signal_notification_title">Morning signal</string>
     <string name="morning_signal_notification_body">Take a moment to record how you feel today.</string>

@@ -53,3 +53,6 @@ __pycache__/
 **/.pytest_cache/
 .ruff_cache/
 **/.ruff_cache/
+
+# Generated build profiling output
+/profile/profile.log
